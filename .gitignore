@@ -1,0 +1,51 @@
+# Maven / Java build
+target/
+*/target/
+*.class
+
+# IntelliJ
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local uploads / generated images
+uploads/
+client/uploads/
+client-image-map.properties
+
+# Database local files
+*.db
+*.mv.db
+*.trace.db
+
+# Secrets / local config
+.env
+.env.local
+*.local
+application-local.properties
+
+# Generated documentation (large files)
+PROJECT_CODE_FULL_FOR_TEAM_READABLE.txt
+project-source-dump.txt
+ui-files.txt
+
+# Backup files
+*.bak
+*.backup
+
+.idea/runConfigurations/
+
+# Local config files - do not commit real database credentials
+src/main/resources/application.properties
+server/src/main/resources/application.properties
+.env
+server.properties

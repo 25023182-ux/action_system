@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.LoginController"
+            styleClass="auth-root">
+
+    <center>
+        <HBox alignment="CENTER" spacing="32">
+            <padding>
+                <Insets top="36" right="36" bottom="36" left="36"/>
+            </padding>
+
+            <VBox spacing="18" prefWidth="430" styleClass="auth-hero-panel">
+                <StackPane styleClass="brand-logo auth-logo">
+                    <Label text="A" styleClass="brand-logo-text"/>
+                </StackPane>
+                <Label text="AuctionHub" styleClass="auth-title"/>
+                <Label text="Đấu giá trực tuyến thông minh" styleClass="auth-subtitle" wrapText="true"/>
+                <Label text="Một tài khoản có thể vừa tham gia đấu giá vừa đăng bán sản phẩm. Admin được tạo sẵn bởi hệ thống, không đăng ký công khai."
+                       styleClass="auth-description"
+                       wrapText="true"/>
+                <Region VBox.vgrow="ALWAYS"/>
+            </VBox>
+
+            <VBox spacing="14" prefWidth="460" styleClass="auth-card">
+                <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE" styleClass="auth-tabs">
+                    <tabs>
+                        <Tab text="Đăng nhập">
+                            <content>
+                                <VBox spacing="14">
+                                    <VBox spacing="6">
+                                        <Label text="Tên đăng nhập" styleClass="form-label"/>
+                                        <TextField fx:id="usernameField" promptText="Nhập username" styleClass="modern-input"/>
+                                    </VBox>
+
+                                    <VBox spacing="6">
+                                        <Label text="Mật khẩu" styleClass="form-label"/>
+                                        <PasswordField fx:id="passwordField" promptText="Nhập mật khẩu" styleClass="modern-input"/>
+                                    </VBox>
+
+                                    <Button text="Đăng nhập"
+                                            maxWidth="Infinity"
+                                            styleClass="auth-primary-button"
+                                            onAction="#handleLogin"/>
+
+                                    <HBox alignment="CENTER" spacing="6">
+                                        <Label text="Chưa có tài khoản?" styleClass="muted-text"/>
+                                        <Button text="Đăng ký"
+                                                styleClass="link-button"
+                                                onAction="#handleGoToRegister"/>
+                                    </HBox>
+                                </VBox>
+                            </content>
+                        </Tab>
+
+                        <Tab text="Đăng ký">
+                            <content>
+                                <VBox spacing="14">
+                                    <VBox spacing="6">
+                                        <Label text="Tên đăng nhập" styleClass="form-label"/>
+                                        <TextField fx:id="registerUsernameField" promptText="VD: nguyenvana" styleClass="modern-input"/>
+                                    </VBox>
+
+                                    <VBox spacing="6">
+                                        <Label text="Email" styleClass="form-label"/>
+                                        <TextField fx:id="emailField" promptText="name@example.com" styleClass="modern-input"/>
+                                    </VBox>
+
+                                    <VBox spacing="6">
+                                        <Label text="Mật khẩu" styleClass="form-label"/>
+                                        <PasswordField fx:id="registerPasswordField" promptText="Tối thiểu 6 ký tự" styleClass="modern-input"/>
+                                    </VBox>
+
+                                    <VBox spacing="6">
+                                        <Label text="Nhập lại mật khẩu" styleClass="form-label"/>
+                                        <PasswordField fx:id="confirmPasswordField" promptText="Nhập lại mật khẩu" styleClass="modern-input"/>
+                                    </VBox>
+
+                                    <VBox spacing="6">
+                                        <Label text="Nhu cầu sử dụng" styleClass="form-label"/>
+                                        <ComboBox fx:id="roleBox" maxWidth="Infinity" styleClass="modern-combo"/>
+                                        <Label text="Chọn SELLER nếu bạn muốn vừa đấu giá vừa đăng bán sản phẩm. Không thể đăng ký ADMIN."
+                                               wrapText="true"
+                                               styleClass="muted-text"/>
+                                    </VBox>
+
+                                    <Button text="Tạo tài khoản"
+                                            maxWidth="Infinity"
+                                            styleClass="auth-success-button"
+                                            onAction="#handleRegister"/>
+
+                                    <HBox alignment="CENTER" spacing="6">
+                                        <Label text="Đã có tài khoản?" styleClass="muted-text"/>
+                                        <Button text="Đăng nhập"
+                                                styleClass="link-button"
+                                                onAction="#handleGoToLogin"/>
+                                    </HBox>
+                                </VBox>
+                            </content>
+                        </Tab>
+                    </tabs>
+                </TabPane>
+
+                <Label fx:id="statusLabel"
+                       text=""
+                       alignment="CENTER"
+                       maxWidth="Infinity"
+                       styleClass="status-label"/>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

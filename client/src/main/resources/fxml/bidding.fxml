@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.ClientBidController"
+            styleClass="scene-bg"
+            prefWidth="1200" prefHeight="750">
+
+    <top>
+        <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
+            <Button text="← Back" styleClass="btn-secondary" onAction="#handleBack"/>
+            <Label fx:id="lblItemName" styleClass="topbar-title"/>
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="24" padding="24">
+
+            <!-- LEFT: Bid form + info -->
+            <VBox spacing="16" prefWidth="380">
+
+                <!-- Price card -->
+                <VBox styleClass="card" spacing="8">
+                    <Label text="Current Price" styleClass="label-muted"/>
+                    <Label fx:id="lblCurrentPrice" styleClass="label-price"/>
+                    <Label text="Leading Bidder" styleClass="label-muted"/>
+                    <Label fx:id="lblLeader" styleClass="label-winner"/>
+                </VBox>
+
+                <!-- Bid form -->
+                <VBox styleClass="card" spacing="12">
+                    <Label text="Place Your Bid" styleClass="label-title"
+                           style="-fx-font-size:18px;"/>
+                    <TextField fx:id="bidAmountField" promptText="Enter bid amount ($)"/>
+                    <Button text="Place Bid" styleClass="btn-success"
+                            onAction="#handlePlaceBid" maxWidth="Infinity"/>
+                </VBox>
+
+                <!-- Auto-bid card -->
+                <VBox styleClass="card" spacing="12">
+                    <Label text="Auto-Bidding" styleClass="label-title"
+                           style="-fx-font-size:16px;"/>
+                    <Label text="Set your maximum and let the system bid for you."
+                           wrapText="true" styleClass="label-muted"/>
+                    <TextField fx:id="maxBidField"   promptText="Max bid ($)"/>
+                    <TextField fx:id="incrementField" promptText="Increment ($)"/>
+                    <Button text="Activate Auto-Bid" styleClass="btn-secondary"
+                            onAction="#handleSetAutoBid" maxWidth="Infinity"/>
+                </VBox>
+
+                <!-- Bid chart button -->
+                <Button text="📊 Bid Chart" styleClass="btn-secondary"
+                        onAction="#handleViewBidChart" maxWidth="Infinity"/>
+            </VBox>
+
+            <!-- RIGHT: Bid history -->
+            <VBox spacing="12" HBox.hgrow="ALWAYS">
+                <Label text="Bid History" styleClass="label-title"
+                       style="-fx-font-size:18px;"/>
+                <TableView fx:id="bidHistoryTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colBidder" text="Bidder"    prefWidth="200"/>
+                        <TableColumn fx:id="colAmount" text="Amount"    prefWidth="140"/>
+                        <TableColumn fx:id="colTime"   text="Timestamp" prefWidth="220"/>
+                    </columns>
+                    <placeholder>
+                        <Label text="No bids yet. Be the first!" styleClass="label-muted"/>
+                    </placeholder>
+                </TableView>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

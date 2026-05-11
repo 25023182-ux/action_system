@@ -1,0 +1,14 @@
+﻿# Example config for SERVER machine only.
+# Copy this file to application.properties or set environment variables before running MainServer.
+
+db.url=jdbc:mysql://localhost:3306/auction_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh
+db.username=root
+db.password=password
+
+# Client config when running client on the same machine as server:
+# API_BASE_URL=http://localhost:8080/api
+# WS_URL=ws://localhost:8081
+
+# Client config when running client from another machine:
+# API_BASE_URL=http://<SERVER_IP>:8080/api
+# WS_URL=ws://<SERVER_IP>:8081

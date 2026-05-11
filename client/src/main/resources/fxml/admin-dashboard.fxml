@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="controller.ClientAdminController"
+            styleClass="scene-bg"
+            prefWidth="1200" prefHeight="750">
+
+    <top>
+        <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="16">
+            <Label text="Admin Dashboard" styleClass="topbar-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Refresh" styleClass="btn-secondary" onAction="#handleRefresh"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE" padding="24">
+
+            <!-- USERS TAB -->
+            <Tab text="Users">
+                <VBox spacing="12" padding="16">
+                    <TableView fx:id="usersTable" VBox.vgrow="ALWAYS" prefHeight="560">
+                        <columns>
+                            <TableColumn fx:id="colUsername" text="Username" prefWidth="240"/>
+                            <TableColumn fx:id="colEmail"    text="Email"    prefWidth="300"/>
+                            <TableColumn fx:id="colRole"     text="Role"     prefWidth="140"/>
+                        </columns>
+                        <placeholder>
+                            <Label text="No users." styleClass="label-muted"/>
+                        </placeholder>
+                    </TableView>
+                    <HBox spacing="12" alignment="CENTER_RIGHT">
+                        <Button text="Delete User" styleClass="btn-danger"
+                                onAction="#handleDeleteUser"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <!-- AUCTIONS TAB -->
+            <Tab text="Auctions">
+                <VBox spacing="12" padding="16">
+                    <TableView fx:id="auctionsTable" VBox.vgrow="ALWAYS" prefHeight="560">
+                        <columns>
+                            <TableColumn fx:id="colItem"   text="Item"          prefWidth="320"/>
+                            <TableColumn fx:id="colStatus" text="Status"         prefWidth="140"/>
+                            <TableColumn fx:id="colPrice"  text="Current Price"  prefWidth="160"/>
+                        </columns>
+                        <placeholder>
+                            <Label text="No auctions." styleClass="label-muted"/>
+                        </placeholder>
+                    </TableView>
+                    <HBox spacing="12" alignment="CENTER_RIGHT">
+                        <Button text="Cancel Auction" styleClass="btn-danger"
+                                onAction="#handleCancelAuction"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>

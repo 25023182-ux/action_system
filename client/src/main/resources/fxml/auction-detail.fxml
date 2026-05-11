@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="controller.AuctionDetailController"
+           prefWidth="1200"
+           prefHeight="760"
+           styleClass="app-root">
+
+    <BorderPane styleClass="app-root"
+                StackPane.alignment="TOP_CENTER"
+                maxWidth="Infinity"
+                maxHeight="Infinity">
+
+        <top>
+            <VBox styleClass="page-shell" spacing="16">
+                <padding>
+                    <Insets top="22" right="28" bottom="16" left="28"/>
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" spacing="14" styleClass="top-navbar">
+                    <Button text="← Quay lại"
+                            onAction="#handleBack"
+                            styleClass="soft-button"/>
+
+                    <VBox spacing="2">
+                        <Label text="Chi tiết phiên đấu giá" styleClass="brand-title"/>
+                        <Label text="Theo dõi thông tin sản phẩm, giá hiện tại và trạng thái realtime"
+                               styleClass="brand-subtitle"/>
+                    </VBox>
+
+                    <Region HBox.hgrow="ALWAYS"/>
+
+                    <StackPane styleClass="status-badge status-live">
+                        <Label fx:id="statusLabel" text="LIVE"/>
+                    </StackPane>
+                </HBox>
+            </VBox>
+        </top>
+
+        <center>
+            <VBox spacing="20" styleClass="page-shell">
+                <padding>
+                    <Insets top="0" right="28" bottom="28" left="28"/>
+                </padding>
+
+                <HBox spacing="22">
+                    <VBox spacing="18" HBox.hgrow="ALWAYS">
+                        <StackPane styleClass="detail-media-panel">
+                            <ImageView fx:id="detailImageView"
+                                       fitHeight="300"
+                                       preserveRatio="false"
+                                       smooth="true"
+                                       visible="false"
+                                       managed="false"
+                                       styleClass="detail-image-view"/>
+
+                            <VBox fx:id="detailPlaceholderBox"
+                                  alignment="CENTER"
+                                  spacing="8">
+                                <Label fx:id="itemIconLabel" text="🏷" styleClass="detail-media-icon"/>
+                                <Label fx:id="itemTypeLabel"
+                                       text=""
+                                       visible="false"
+                                       managed="false"
+                                       styleClass="detail-media-caption"/>                            </VBox>
+                        </StackPane>
+
+                        <VBox spacing="12" styleClass="detail-card">
+                            <Label fx:id="itemNameLabel" text="Tên sản phẩm" styleClass="detail-title"/>
+                            <Label fx:id="descriptionLabel"
+                                   text="Mô tả sản phẩm / tài sản đấu giá sẽ hiển thị tại đây."
+                                   wrapText="true"
+                                   styleClass="detail-description"/>
+
+                            <Separator/>
+
+                            <GridPane hgap="14" vgap="12">
+                                <Label text="Mã phiên" styleClass="meta-title" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <Label fx:id="auctionIdLabel" text="-" styleClass="meta-value" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                <Label text="Người bán" styleClass="meta-title" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                <Label fx:id="sellerLabel" text="-" styleClass="meta-value" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                                <Label text="Bắt đầu" styleClass="meta-title" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                <Label fx:id="startTimeLabel" text="-" styleClass="meta-value" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                                <Label text="Kết thúc" styleClass="meta-title" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                <Label fx:id="endTimeLabel" text="-" styleClass="meta-value" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                            </GridPane>
+                        </VBox>
+                    </VBox>
+
+                    <VBox spacing="18" prefWidth="390">
+                        <VBox spacing="12" styleClass="price-panel">
+                            <Label text="Giá hiện tại" styleClass="price-panel-label"/>
+                            <Label fx:id="currentPriceLabel" text="0 VND" styleClass="price-panel-value"/>
+
+                            <HBox spacing="10">
+                                <VBox styleClass="mini-stat" HBox.hgrow="ALWAYS">
+                                    <Label text="Người giữ giá" styleClass="mini-stat-label"/>
+                                    <Label fx:id="winnerLabel" text="-" styleClass="mini-stat-value"/>
+                                </VBox>
+
+                                <VBox styleClass="mini-stat" HBox.hgrow="ALWAYS">
+                                    <Label text="Số lượt bid" styleClass="mini-stat-label"/>
+                                    <Label fx:id="bidCountLabel" text="0" styleClass="mini-stat-value"/>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+
+                        <VBox spacing="12" styleClass="detail-card">
+                            <Label text="Đặt giá mới" styleClass="section-title-small"/>
+
+                            <TextField fx:id="bidAmountField"
+                                       promptText="Nhập số tiền muốn đặt..."
+                                       styleClass="modern-input"/>
+
+                            <Button fx:id="bidButton"
+                                    text="Đặt giá ngay"
+                                    maxWidth="Infinity"
+                                    onAction="#handlePlaceBid"
+                                    styleClass="big-primary-button"/>
+
+                            <VBox fx:id="paymentBox"
+                                  spacing="10"
+                                  visible="false"
+                                  managed="false"
+                                  styleClass="info-banner">
+                                <Label fx:id="paymentNoticeLabel"
+                                       text="Bạn đã thắng phiên đấu giá."
+                                       wrapText="true"
+                                       styleClass="info-banner-text"/>
+
+                                <Button fx:id="paymentButton"
+                                        text="Thanh toán ngay"
+                                        maxWidth="Infinity"
+                                        onAction="#handlePayAuction"
+                                        styleClass="big-primary-button"/>
+                            </VBox>
+
+                            <Button text="Xem lịch sử bid"
+                                    maxWidth="Infinity"
+                                    onAction="#handleViewBidHistory"
+                                    styleClass="big-secondary-button"/>
+
+                            <Button text="Biểu đồ giá"
+                                    maxWidth="Infinity"
+                                    onAction="#handleViewBidChart"
+                                    styleClass="big-secondary-button"/>
+
+                            <Label text="Giá đặt phải cao hơn giá hiện tại và tuân thủ bước giá tối thiểu."
+                                   wrapText="true"
+                                   styleClass="hint-text"/>
+                        </VBox>
+
+                        <VBox spacing="12" styleClass="info-banner">
+                            <Label text="Realtime WebSocket" styleClass="info-banner-title"/>
+                            <Label fx:id="realtimeStatusLabel"
+                                   text="Đang lắng nghe cập nhật giá từ server..."
+                                   wrapText="true"
+                                   styleClass="info-banner-text"/>
+                        </VBox>
+                    </VBox>
+                </HBox>
+            </VBox>
+        </center>
+    </BorderPane>
+
+    <StackPane fx:id="winnerOverlay"
+               visible="false"
+               managed="false"
+               styleClass="winner-overlay-root">
+
+        <VBox alignment="CENTER"
+              spacing="16"
+              prefWidth="620"
+              maxWidth="620"
+              maxHeight="480"
+              styleClass="winner-card">
+            <Label text="🎉" styleClass="winner-emoji"/>
+
+            <Label text="Bạn đã thắng phiên đấu giá!"
+                   wrapText="true"
+                   alignment="CENTER"
+                   styleClass="winner-title"/>
+
+            <Label text="Chúc mừng! Bạn là người trả giá cao nhất cho sản phẩm này."
+                   wrapText="true"
+                   alignment="CENTER"
+                   styleClass="winner-subtitle"/>
+
+            <VBox alignment="CENTER" spacing="8" styleClass="winner-product-box">
+                <Label fx:id="winnerProductLabel"
+                       text="Tên sản phẩm"
+                       wrapText="true"
+                       alignment="CENTER"
+                       styleClass="winner-product-name"/>
+
+                <Label fx:id="winnerPriceLabel"
+                       text="0 VND"
+                       alignment="CENTER"
+                       styleClass="winner-price"/>
+            </VBox>
+
+            <HBox alignment="CENTER" spacing="12">
+                <Button text="Để sau"
+                        onAction="#handleDismissWinnerPopup"
+                        styleClass="winner-later-button"/>
+
+                <Button text="Thanh toán ngay"
+                        onAction="#handleWinnerPayNow"
+                        styleClass="winner-pay-button"/>
+            </HBox>
+        </VBox>
+    </StackPane>
+
+    <StackPane fx:id="paymentSuccessOverlay"
+               visible="false"
+               managed="false"
+               styleClass="winner-overlay-root">
+
+        <VBox alignment="CENTER"
+              spacing="16"
+              prefWidth="560"
+              maxWidth="560"
+              maxHeight="430"
+              styleClass="payment-success-card">
+            <Label text="✓" styleClass="payment-success-icon"/>
+
+            <Label text="Thanh toán thành công"
+                   wrapText="true"
+                   alignment="CENTER"
+                   styleClass="winner-title"/>
+
+            <Label text="Phiên đấu giá đã được cập nhật sang trạng thái Đã thanh toán."
+                   wrapText="true"
+                   alignment="CENTER"
+                   styleClass="winner-subtitle"/>
+
+            <VBox alignment="CENTER" spacing="8" styleClass="winner-product-box">
+                <Label fx:id="paymentSuccessProductLabel"
+                       text="Tên sản phẩm"
+                       wrapText="true"
+                       alignment="CENTER"
+                       styleClass="winner-product-name"/>
+
+                <Label fx:id="paymentSuccessPriceLabel"
+                       text="0 VND"
+                       alignment="CENTER"
+                       styleClass="winner-price"/>
+            </VBox>
+
+            <Button text="Hoàn tất"
+                    onAction="#handleClosePaymentSuccessPopup"
+                    styleClass="winner-pay-button"/>
+        </VBox>
+    </StackPane>
+</StackPane>
