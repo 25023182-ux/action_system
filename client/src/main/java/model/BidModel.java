@@ -4,11 +4,11 @@ import javafx.beans.property.*;
 
 public class BidModel {
 
-    private final StringProperty id              = new SimpleStringProperty();
-    private final StringProperty auctionId       = new SimpleStringProperty();
-    private final StringProperty bidderUsername  = new SimpleStringProperty();
-    private final DoubleProperty amount          = new SimpleDoubleProperty();
-    private final StringProperty timestamp       = new SimpleStringProperty();
+    private final StringProperty id = new SimpleStringProperty();
+    private final StringProperty auctionId = new SimpleStringProperty();
+    private final StringProperty bidderUsername = new SimpleStringProperty();
+    private final DoubleProperty amount = new SimpleDoubleProperty();
+    private final StringProperty timestamp = new SimpleStringProperty();
     private long timestampEpoch;
 
     public BidModel() {}
@@ -23,21 +23,55 @@ public class BidModel {
         this.timestampEpoch = timestampEpoch;
     }
 
-    public String getId()              { return id.get(); }
-    public String getAuctionId()       { return auctionId.get(); }
+    public String getId() {
+        return id.get();
+    }
 
-    public String getBidderUsername()          { return bidderUsername.get(); }
-    public void   setBidderUsername(String v)  { bidderUsername.set(v); }
-    public StringProperty bidderUsernameProperty() { return bidderUsername; }
+    public String getAuctionId() {
+        return auctionId.get();
+    }
 
-    public double getAmount()          { return amount.get(); }
-    public void   setAmount(double v)  { amount.set(v); }
-    public DoubleProperty amountProperty() { return amount; }
+    public String getBidderUsername() {
+        return bidderUsername.get();
+    }
 
-    public String getTimestamp()       { return timestamp.get(); }
-    public void   setTimestamp(String v){ timestamp.set(v); }
-    public StringProperty timestampProperty() { return timestamp; }
+    public void setBidderUsername(String value) {
+        bidderUsername.set(value);
+    }
 
-    public long getTimestampEpoch()           { return timestampEpoch; }
-    public void setTimestampEpoch(long v)     { this.timestampEpoch = v; }
+    public StringProperty bidderUsernameProperty() {
+        return bidderUsername;
+    }
+
+    public double getAmount() {
+        return amount.get();
+    }
+
+    public void setAmount(double value) {
+        amount.set(value);
+    }
+
+    public DoubleProperty amountProperty() {
+        return amount;
+    }
+
+    public String getTimestamp() {
+        return timestamp.get();
+    }
+
+    public void setTimestamp(String value) {
+        timestamp.set(value);
+    }
+
+    public StringProperty timestampProperty() {
+        return timestamp;
+    }
+
+    public long getTimestampEpoch() {
+        return timestampEpoch;
+    }
+
+    public void setTimestampEpoch(long value) {
+        this.timestampEpoch = value;
+    }
 }

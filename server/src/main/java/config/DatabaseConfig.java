@@ -8,14 +8,14 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 /**
- * Singleton cáº¥u hÃ¬nh káº¿t ná»‘i database.
+ * Cấu hình kết nối database.
  *
- * Æ¯u tiÃªn cáº¥u hÃ¬nh theo thá»© tá»±:
- * 1. Environment variables: DB_URL, DB_USERNAME, DB_PASSWORD
- * 2. JVM system properties: db.url, db.username, db.password
+ * Thứ tự ưu tiên:
+ * 1. Environment variables
+ * 2. JVM system properties
  * 3. application.properties
  *
- * Náº¿u váº«n thiáº¿u báº¥t ká»³ giÃ¡ trá»‹ nÃ o, sáº½ throw exception.
+ * Nếu thiếu cấu hình thì báo lỗi.
  */
 public class DatabaseConfig {
 
@@ -27,10 +27,10 @@ public class DatabaseConfig {
 
     private DatabaseConfig() {
         try {
-            // Äá»c application.properties náº¿u cÃ³
+            // Đọc application.properties nếu có
             Properties props = loadApplicationProperties();
 
-            // Æ¯u tiÃªn 1: Environment variables
+            // Ưu tiên 1: Environment variables
             this.url = getConfigValue("DB_URL", System.getenv("DB_URL"),
                     () -> System.getProperty("db.url"),
                     () -> props.getProperty("db.url"),
@@ -59,7 +59,7 @@ public class DatabaseConfig {
     }
 
     /**
-     * Extract host, port, database info from JDBC URL for logging (security: no password logged)
+     * Lấy thông tin database từ JDBC URL để log.
      */
     private String extractDatabaseInfo(String jdbcUrl) {
         try {
@@ -79,7 +79,7 @@ public class DatabaseConfig {
     }
 
     /**
-     * Äá»c tá»« application.properties náº¿u tá»“n táº¡i trong classpath
+     * Đọc application.properties trong resources.
      */
     private Properties loadApplicationProperties() {
         Properties props = new Properties();
@@ -98,36 +98,36 @@ public class DatabaseConfig {
     }
 
     /**
-     * Láº¥y giÃ¡ trá»‹ cáº¥u hÃ¬nh tá»« cÃ¡c nguá»“n theo thá»© tá»± Æ°u tiÃªn
+     * Lấy giá trị config theo thứ tự ưu tiên.
      */
     private String getConfigValue(String envVarName, String envValue,
                                   ConfigProvider systemPropProvider,
                                   ConfigProvider propsProvider,
                                   String configName) {
-        // Æ¯u tiÃªn 1: Environment variable
+        // Ưu tiên 1: Environment variable
         if (envValue != null && !envValue.trim().isEmpty()) {
             return envValue;
         }
 
-        // Æ¯u tiÃªn 2: JVM system property
+        // Ưu tiên 2: JVM system property
         String systemValue = systemPropProvider.get();
         if (systemValue != null && !systemValue.trim().isEmpty()) {
             return systemValue;
         }
 
-        // Æ¯u tiÃªn 3: application.properties
+        // Ưu tiên 3: application.properties
         String propsValue = propsProvider.get();
         if (propsValue != null && !propsValue.trim().isEmpty()) {
             return propsValue;
         }
 
-        // Lá»—i: khÃ´ng tÃ¬m tháº¥y giÃ¡ trá»‹
+        // Lỗi: không tìm thấy giá trị
         throw new IllegalStateException(
                 String.format("Missing required database configuration: %s. " +
-                        "Please set one of the following:\n" +
-                        "  1. Environment variable: %s\n" +
-                        "  2. JVM system property: %s\n" +
-                        "  3. application.properties: %s",
+                                "Please set one of the following:\n" +
+                                "  1. Environment variable: %s\n" +
+                                "  2. JVM system property: %s\n" +
+                                "  3. application.properties: %s",
                         configName, envVarName, configName.split("\\(")[0].trim().toLowerCase(), configName.split("\\(")[0].trim().toLowerCase()));
     }
 
@@ -152,4 +152,3 @@ public class DatabaseConfig {
         return DriverManager.getConnection(url, username, password);
     }
 }
-

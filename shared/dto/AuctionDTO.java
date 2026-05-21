@@ -1,5 +1,4 @@
 package shared.dto;
-
 import enums.AuctionStatus;
 
 import java.time.LocalDateTime;
@@ -10,6 +9,7 @@ public class AuctionDTO {
     private String itemId;
     private String itemName;
     private String imageUrl;
+    private String itemType;
     private String sellerId;
 
     private double startPrice;
@@ -103,7 +103,9 @@ public class AuctionDTO {
     public String getImageUrl() {
         return imageUrl;
     }
-
+    public String getItemType() {
+        return itemType;
+    }
     public String getSellerId() {
         return sellerId;
     }
@@ -140,6 +142,7 @@ public class AuctionDTO {
         return status;
     }
 
+
     public void setId(String id) {
         this.id = id;
     }
@@ -154,6 +157,10 @@ public class AuctionDTO {
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public void setItemType(String itemType) {
+        this.itemType = itemType;
     }
 
     public void setSellerId(String sellerId) {

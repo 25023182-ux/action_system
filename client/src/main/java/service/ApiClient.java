@@ -14,21 +14,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Singleton HTTP client giao tiáº¿p vá»›i REST server. */
+// HTTP client gọi REST API
 public class ApiClient {
 
     private static final String BASE_URL = resolveBaseUrl();
     private static ApiClient instance;
 
-    /**
-     * Resolve BASE_URL from multiple sources:
-     * 1. System property: api.base.url (highest priority)
-     * 2. Environment variable: API_BASE_URL
-     * 3. Default: http://localhost:8080/api
-     */
+    // Lấy base url từ config
     private static String resolveBaseUrl() {
         String url = ClientConfig.get("api.base.url", "http://localhost:8080/api");
-        // Trim trailing slash
+        // Xóa dấu / cuối url
         url = url.replaceAll("/+$", "");
         System.out.println("[ApiClient] BASE_URL = " + url);
         return url;

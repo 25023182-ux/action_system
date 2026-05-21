@@ -4,7 +4,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * Quáº£n lÃ½ lock theo auctionId â€“ trÃ¡nh race condition khi nhiá»u bid Ä‘áº¿n cÃ¹ng lÃºc.
+ * Quản lý lock theo auctionId để tránh lỗi khi nhiều người bid cùng lúc.
  * Singleton.
  */
 public class AuctionLockRegistry {
@@ -22,12 +22,12 @@ public class AuctionLockRegistry {
         return instance;
     }
 
-    /** Tráº£ vá» lock tÆ°Æ¡ng á»©ng vá»›i auctionId (táº¡o má»›i náº¿u chÆ°a cÃ³). */
+    /** Lấy lock theo auctionId, chưa có thì tạo mới. */
     public ReentrantLock getLock(String auctionId) {
         return lockMap.computeIfAbsent(auctionId, k -> new ReentrantLock(true));
     }
 
-    /** Giáº£i phÃ³ng lock khi phiÃªn káº¿t thÃºc Ä‘á»ƒ trÃ¡nh memory leak. */
+    /** Xóa lock khi phiên kết thúc để tránh tốn bộ nhớ. */
     public void removeLock(String auctionId) {
         lockMap.remove(auctionId);
     }

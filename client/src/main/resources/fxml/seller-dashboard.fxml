@@ -130,7 +130,13 @@
                             <HBox alignment="CENTER_LEFT">
                                 <Label text="Danh sách phiên của tôi" styleClass="section-title-small"/>
                                 <Region HBox.hgrow="ALWAYS"/>
-                                <Button text="Xóa phiên" onAction="#handleDeleteAuction" styleClass="danger-soft-button"/>
+                                <Button text="Sửa phiên"
+                                        onAction="#handleEditAuction"
+                                        styleClass="soft-button"/>
+
+                                <Button text="Xóa phiên"
+                                        onAction="#handleDeleteAuction"
+                                        styleClass="danger-soft-button"/>
                             </HBox>
 
                             <Separator/>

@@ -21,8 +21,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Logic Ä‘Äƒng kÃ½, Ä‘Äƒng nháº­p, kiá»ƒm tra vai trÃ². */
-public class UserService {
+/** Logic đăng ký, đăng nhập, kiểm tra role. */public class UserService {
 
     private final UserRepository userRepo;
 
@@ -45,8 +44,7 @@ public class UserService {
         validateRegisterInput(username, password, email);
 
         if (userRepo.findByUsername(username).isPresent()) {
-            throw new IllegalArgumentException("Username Ä‘Ã£ tá»“n táº¡i: " + username);
-        }
+            throw new IllegalArgumentException("Username đã tồn tại: " + username);        }
 
         Set<Role> roles = normalizeRoles(requestedRoles, allowAdmin);
         String hash = hashPassword(password);
@@ -68,14 +66,12 @@ public class UserService {
 
     public UserDTO login(String username, String password) throws SQLException {
         User user = userRepo.findByUsername(username)
-                .orElseThrow(() -> new UserNotFoundException("KhÃ´ng tÃ¬m tháº¥y user: " + username));
-
+                .orElseThrow(() -> new UserNotFoundException("Không tìm thấy user: " + username));
         if (!user.getPasswordHash().equals(hashPassword(password))) {
-            throw new IllegalArgumentException("Sai máº­t kháº©u.");
-        }
+            throw new IllegalArgumentException("Sai mật khẩu.");        }
 
         if (!user.isActive()) {
-            throw new IllegalArgumentException("TÃ i khoáº£n Ä‘Ã£ bá»‹ vÃ´ hiá»‡u hÃ³a.");
+            throw new IllegalArgumentException("Tài khoản đã bị vô hiệu hóa.");
         }
 
         return toDTO(user);
@@ -87,21 +83,18 @@ public class UserService {
 
     public UserDTO getUserById(String id) throws SQLException {
         User user = userRepo.findById(id)
-                .orElseThrow(() -> new UserNotFoundException("KhÃ´ng tÃ¬m tháº¥y user: " + id));
+                .orElseThrow(() -> new UserNotFoundException("Không tìm thấy user: " + id));
         return toDTO(user);
     }
 
     public UserDTO addRole(String userId, Role role) throws SQLException {
         if (role == null) {
-            throw new IllegalArgumentException("Role khÃ´ng há»£p lá»‡.");
-        }
+            throw new IllegalArgumentException("Role không hợp lệ.");        }
         if (role == Role.ADMIN) {
-            throw new SecurityException("KhÃ´ng Ä‘Æ°á»£c tá»± cáº¥p quyá»n ADMIN.");
-        }
+            throw new SecurityException("Không được tự cấp quyền ADMIN.");        }
 
         User user = userRepo.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("KhÃ´ng tÃ¬m tháº¥y user: " + userId));
-
+                .orElseThrow(() -> new UserNotFoundException("Không tìm thấy user: " + userId));
         Set<Role> roles = EnumSet.copyOf(user.getRoles());
         roles.add(role);
         if (role == Role.SELLER) {
@@ -119,23 +112,23 @@ public class UserService {
 
     public void deactivateUser(String id) throws SQLException {
         User user = userRepo.findById(id)
-                .orElseThrow(() -> new UserNotFoundException("KhÃ´ng tÃ¬m tháº¥y user: " + id));
+                .orElseThrow(() -> new UserNotFoundException("Không tìm thấy user: " + id));
         user.setActive(false);
         userRepo.update(user);
     }
 
     private void validateRegisterInput(String username, String password, String email) {
         if (username == null || username.isBlank()) {
-            throw new IllegalArgumentException("Username khÃ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng.");
+            throw new IllegalArgumentException("Username không được để trống.");
         }
         if (password == null || password.isBlank()) {
-            throw new IllegalArgumentException("Password khÃ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng.");
+            throw new IllegalArgumentException("Password không được để trống.");
         }
         if (password.length() < 6) {
-            throw new IllegalArgumentException("Password pháº£i cÃ³ Ã­t nháº¥t 6 kÃ½ tá»±.");
+            throw new IllegalArgumentException("Password phải có ít nhất 6 ký tự.");
         }
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email khÃ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng.");
+            throw new IllegalArgumentException("Email không được để trống.");
         }
     }
 
@@ -148,7 +141,7 @@ public class UserService {
                     continue;
                 }
                 if (role == Role.ADMIN && !allowAdmin) {
-                    throw new SecurityException("KhÃ´ng Ä‘Æ°á»£c Ä‘Äƒng kÃ½ tÃ i khoáº£n ADMIN tá»« form ngÆ°á»i dÃ¹ng.");
+                    throw new SecurityException("Không được đăng ký tài khoản ADMIN từ form người dùng.");
                 }
                 roles.add(role);
             }

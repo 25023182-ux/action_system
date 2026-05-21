@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.PriorityQueue;
 
 /**
- * Chiáº¿n lÆ°á»£c Ä‘áº·t giÃ¡ tá»± Ä‘á»™ng.
+ * Chiến lược đặt giá tự động.
  */
 public class AutoBidStrategy implements BidStrategy {
 
@@ -26,15 +26,15 @@ public class AutoBidStrategy implements BidStrategy {
     @Override
     public BidTransaction execute(Auction auction, String triggerBidderId, double triggerAmount) {
         if (auction.getStatus() != AuctionStatus.RUNNING) {
-            throw new AuctionClosedException("PhiÃªn Ä‘áº¥u giÃ¡ khÃ´ng á»Ÿ tráº¡ng thÃ¡i RUNNING.");
+            throw new AuctionClosedException("Phiên đấu giá không ở trạng thái RUNNING.");
         }
 
         if (LocalDateTime.now().isAfter(auction.getEndTime())) {
-            throw new AuctionClosedException("PhiÃªn Ä‘áº¥u giÃ¡ Ä‘Ã£ háº¿t thá»i gian.");
+            throw new AuctionClosedException("Phiên đấu giá đã hết thời gian.");
         }
 
         if (autoBids == null || autoBids.isEmpty()) {
-            throw new InvalidBidException("KhÃ´ng cÃ³ auto-bid nÃ o.");
+            throw new InvalidBidException("Không có auto-bid nào.");
         }
 
         PriorityQueue<AutoBid> queue = new PriorityQueue<>(
@@ -59,7 +59,7 @@ public class AutoBidStrategy implements BidStrategy {
         }
 
         if (queue.isEmpty()) {
-            throw new InvalidBidException("KhÃ´ng cÃ³ auto-bid há»£p lá»‡.");
+            throw new InvalidBidException("Không có auto-bid hợp lệ.");
         }
 
         AutoBid selected = queue.poll();
@@ -70,7 +70,7 @@ public class AutoBidStrategy implements BidStrategy {
         }
 
         if (nextBid <= auction.getCurrentPrice()) {
-            throw new InvalidBidException("Auto-bid khÃ´ng cao hÆ¡n giÃ¡ hiá»‡n táº¡i.");
+            throw new InvalidBidException("Auto-bid không cao hơn giá hiện tại.");
         }
 
         auction.updateBid(nextBid, selected.getBidderId());

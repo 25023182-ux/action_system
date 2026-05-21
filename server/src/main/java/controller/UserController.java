@@ -86,7 +86,7 @@ public class UserController implements HttpHandler {
         List<Role> roles = parseRoles(req);
 
         if (roles.contains(Role.ADMIN)) {
-            throw new SecurityException("KhÃ´ng Ä‘Æ°á»£c Ä‘Äƒng kÃ½ tÃ i khoáº£n ADMIN.");
+            throw new SecurityException("Không được đăng ký tài khoản ADMIN.");
         }
 
         sendJson(exchange, 201, userService.register(
@@ -201,19 +201,25 @@ public class UserController implements HttpHandler {
     }
 
     private String readableError(Throwable e) {
+
         if (e == null) {
-            return "CÃ³ lá»—i xáº£y ra.";
+            return "Có lỗi xảy ra.";
         }
 
         Throwable current = e;
+
         while (current != null) {
-            if (current.getMessage() != null && !current.getMessage().isBlank()) {
+
+            if (current.getMessage() != null
+                    && !current.getMessage().isBlank()) {
+
                 return current.getMessage();
             }
+
             current = current.getCause();
         }
 
-        return "CÃ³ lá»—i xáº£y ra.";
+        return "Có lỗi xảy ra.";
     }
 
     private void sendResponse(HttpExchange exchange, int status, String body) throws IOException {

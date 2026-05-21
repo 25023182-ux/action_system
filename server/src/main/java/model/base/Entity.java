@@ -3,10 +3,7 @@ package model.base;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-/**
- * Abstract class cha cho táº¥t cáº£ entity.
- * Ãp dá»¥ng Encapsulation vÃ  Abstraction.
- */
+
 public abstract class Entity implements Identifiable {
 
     private final String id;
@@ -33,6 +30,5 @@ public abstract class Entity implements Identifiable {
 
     protected void touch() { this.updatedAt = LocalDateTime.now(); }
 
-    /** Template method â€“ má»—i entity tá»± mÃ´ táº£ thÃ´ng tin cá»§a mÃ¬nh. */
     public abstract String printInfo();
 }

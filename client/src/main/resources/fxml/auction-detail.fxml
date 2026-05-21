@@ -59,8 +59,7 @@
                 </padding>
 
                 <HBox spacing="22">
-                    <VBox spacing="18" HBox.hgrow="ALWAYS">
-                        <StackPane styleClass="detail-media-panel">
+                    <VBox spacing="18" HBox.hgrow="ALWAYS" minWidth="0">                        <StackPane styleClass="detail-media-panel">
                             <ImageView fx:id="detailImageView"
                                        fitHeight="300"
                                        preserveRatio="false"
@@ -105,8 +104,7 @@
                         </VBox>
                     </VBox>
 
-                    <VBox spacing="18" prefWidth="390">
-                        <VBox spacing="12" styleClass="price-panel">
+                    <VBox spacing="18" prefWidth="390" minWidth="390" maxWidth="390">                        <VBox spacing="12" styleClass="price-panel">
                             <Label text="Giá hiện tại" styleClass="price-panel-label"/>
                             <Label fx:id="currentPriceLabel" text="0 VND" styleClass="price-panel-value"/>
 
@@ -135,6 +133,10 @@
                                     maxWidth="Infinity"
                                     onAction="#handlePlaceBid"
                                     styleClass="big-primary-button"/>
+                            <Button text="Đấu giá nâng cao / Auto-bid"
+                                    maxWidth="Infinity"
+                                    onAction="#handleOpenBiddingScreen"
+                                    styleClass="big-secondary-button"/>
 
                             <VBox fx:id="paymentBox"
                                   spacing="10"

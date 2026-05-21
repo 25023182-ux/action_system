@@ -1,51 +1,32 @@
-# Maven / Java build
+# Build
 target/
-*/target/
-*.class
+out/
 
 # IntelliJ
 .idea/
 *.iml
-*.iws
-*.ipr
-out/
-
-# OS
-.DS_Store
-Thumbs.db
 
 # Logs
 *.log
 
-# Local uploads / generated images
+# Temp / backup
+backup-auth-ui/
+temp-controllers/
+exported_code/
+
+# Runtime uploads
 uploads/
-client/uploads/
-client-image-map.properties
 
-# Database local files
-*.db
-*.mv.db
-*.trace.db
-
-# Secrets / local config
-.env
-.env.local
-*.local
-application-local.properties
-
-# Generated documentation (large files)
-PROJECT_CODE_FULL_FOR_TEAM_READABLE.txt
-project-source-dump.txt
-ui-files.txt
+# Generated files
+project-structure.txt
+auction_backend.txt
+auction_client.txt
+auction_filter_files.txt
+structure.txt
+structure_after.txt
+image_backend_context_2.txt
+image_flow_context.txt
+ui_home_context.txt
 
 # Backup files
 *.bak
-*.backup
-
-.idea/runConfigurations/
-
-# Local config files - do not commit real database credentials
-src/main/resources/application.properties
-server/src/main/resources/application.properties
-.env
-server.properties

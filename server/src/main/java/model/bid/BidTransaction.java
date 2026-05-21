@@ -4,9 +4,7 @@ import model.base.Entity;
 
 import java.time.LocalDateTime;
 
-/**
- * Ghi láº¡i má»—i láº§n Ä‘áº·t giÃ¡ há»£p lá»‡.
- */
+//Ghi lại mỗi lần đặt giá hợp lệ.
 public class BidTransaction extends Entity {
 
     private final String auctionId;

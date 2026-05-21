@@ -1,6 +1,7 @@
 package service;
 
 import enums.AuctionStatus;
+import enums.ItemType;
 import exception.AuctionNotFoundException;
 import manager.AuctionManager;
 import model.auction.Auction;
@@ -28,12 +29,18 @@ public class AuctionService {
     private final ItemRepository itemRepo;
     private final UserRepository userRepo;
     private final AuctionManager auctionManager;
+    private final WalletService walletService;
 
-    public AuctionService(AuctionRepository auctionRepo, ItemRepository itemRepo) {
+    public AuctionService(
+            AuctionRepository auctionRepo,
+            ItemRepository itemRepo
+    ) {
         this.auctionRepo = auctionRepo;
         this.itemRepo = itemRepo;
         this.userRepo = new UserRepository();
         this.auctionManager = AuctionManager.getInstance();
+
+        this.walletService = new WalletService();
     }
 
     public AuctionDTO createAuction(String itemId,
@@ -104,6 +111,46 @@ public class AuctionService {
 
         return auction;
     }
+    public AuctionDTO updateAuction(String auctionId,
+                                    String itemName,
+                                    String description,
+                                    double startPrice,
+                                    LocalDateTime startTime,
+                                    LocalDateTime endTime,
+                                    String imageUrl,
+                                    String itemTypeRaw) throws SQLException {
+        Auction auction = findAuctionOrThrow(auctionId);
+
+        if (auction.getStatus() != AuctionStatus.OPEN) {
+            throw new IllegalStateException("Chỉ được sửa phiên đấu giá khi phiên chưa bắt đầu.");
+        }
+
+        validateCreateAuction(
+                auction.getItemId(),
+                auction.getSellerId(),
+                startPrice,
+                startTime,
+                endTime
+        );
+
+        Item item = itemRepo.findById(auction.getItemId())
+                .orElseThrow(() -> new IllegalStateException("Không tìm thấy sản phẩm của phiên đấu giá."));
+        ItemType newItemType = parseItemType(itemTypeRaw, item.getItemType());
+
+        item.setName(itemName);
+        item.setDescription(description == null ? "" : description);
+        item.setStartingPrice(startPrice);
+        item.setImageUrl(imageUrl);
+
+        itemRepo.update(item);
+        itemRepo.updateItemType(item.getId(), newItemType);
+        auctionRepo.updateAuctionTimes(auctionId, startTime, endTime);
+
+        Auction updated = auctionRepo.findById(auctionId)
+                .orElseThrow(() -> new AuctionNotFoundException("Không tìm thấy phiên sau khi cập nhật."));
+
+        return toDTO(updated);
+    }
 
     public void deleteAuction(String auctionId) throws SQLException {
         Auction auction = findAuctionOrThrow(auctionId);
@@ -146,20 +193,78 @@ public class AuctionService {
                 .collect(Collectors.toList());
     }
 
-    public AuctionDTO payAuction(String auctionId, String payerId) throws SQLException {
+    public AuctionDTO payAuction(String auctionId, String payerId)
+            throws SQLException {
+
         Auction auction = findAuctionOrThrow(auctionId);
 
         validatePayment(auction, payerId);
 
-        // Nếu đã thanh toán rồi thì trả lại dữ liệu hiện tại, không update thêm.
+        // Đã thanh toán rồi thì không xử lý thêm.
         if (auction.getStatus() == AuctionStatus.PAID) {
             return toDTO(auction);
         }
 
-        auctionRepo.updateStatus(auctionId, AuctionStatus.PAID);
+        double paymentAmount = auction.getCurrentPrice();
 
-        Auction updated = auctionRepo.findById(auctionId)
-                .orElseThrow(() -> new AuctionNotFoundException("Không tìm thấy phiên sau khi thanh toán."));
+        walletService.payFromLocked(
+                payerId,
+                paymentAmount,
+                auctionId,
+                "Thanh toán phiên đấu giá"
+        );
+
+        auctionRepo.updateStatus(
+                auctionId,
+                AuctionStatus.PAID
+        );
+
+        Auction updated =
+                auctionRepo.findById(auctionId)
+                        .orElseThrow(() ->
+                                new AuctionNotFoundException(
+                                        "Không tìm thấy phiên sau khi thanh toán."
+                                )
+                        );
+
+        return toDTO(updated);
+    }
+
+    public AuctionDTO confirmReceived(
+            String auctionId,
+            String buyerId
+    ) throws SQLException {
+
+        Auction auction = findAuctionOrThrow(auctionId);
+
+        validateConfirmReceived(auction, buyerId);
+
+        // Đã completed rồi thì không xử lý thêm
+        if (auction.getStatus() == AuctionStatus.COMPLETED) {
+            return toDTO(auction);
+        }
+
+        double releaseAmount = auction.getCurrentPrice();
+
+        walletService.releaseToSeller(
+                auction.getSellerId(),
+                releaseAmount,
+                auctionId,
+                "Hệ thống release tiền cho người bán"
+        );
+
+        auctionRepo.updateStatus(
+                auctionId,
+                AuctionStatus.COMPLETED
+        );
+
+        Auction updated =
+                auctionRepo.findById(auctionId)
+                        .orElseThrow(() ->
+                                new AuctionNotFoundException(
+                                        "Không tìm thấy phiên sau khi hoàn tất giao dịch."
+                                )
+                        );
 
         return toDTO(updated);
     }
@@ -179,6 +284,42 @@ public class AuctionService {
 
         if (!auction.getCurrentWinnerId().equals(payerId)) {
             throw new IllegalArgumentException("Chỉ người thắng phiên đấu giá mới có thể thanh toán.");
+        }
+    }
+
+    private void validateConfirmReceived(
+            Auction auction,
+            String buyerId
+    ) {
+
+        if (auction.getStatus() != AuctionStatus.PAID
+                && auction.getStatus() != AuctionStatus.COMPLETED) {
+
+            throw new IllegalStateException(
+                    "Phiên đấu giá phải ở trạng thái PAID."
+            );
+        }
+
+        if (auction.getCurrentWinnerId() == null
+                || auction.getCurrentWinnerId().isBlank()) {
+
+            throw new IllegalStateException(
+                    "Phiên đấu giá chưa có người thắng."
+            );
+        }
+
+        if (buyerId == null || buyerId.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Không xác định được người xác nhận."
+            );
+        }
+
+        if (!auction.getCurrentWinnerId().equals(buyerId)) {
+
+            throw new IllegalArgumentException(
+                    "Chỉ người thắng mới có thể xác nhận đã nhận hàng."
+            );
         }
     }
 
@@ -220,6 +361,7 @@ public class AuctionService {
     private AuctionDTO toDTO(Auction auction) {
         String itemName = auction.getItemId();
         String imageUrl = null;
+        String itemType = null;
         double startPrice = auction.getCurrentPrice();
 
         String winnerId = auction.getCurrentWinnerId();
@@ -234,13 +376,14 @@ public class AuctionService {
                     itemName = item.getName();
                     imageUrl = item.getImageUrl();
                     startPrice = item.getStartingPrice();
+                    itemType = item.getItemType() == null ? null : item.getItemType().name();
                 }
             } catch (SQLException e) {
                 System.err.println("[AuctionService] Không lấy được thông tin sản phẩm: " + e.getMessage());
             }
         }
 
-        return new AuctionDTO(
+        AuctionDTO dto = new AuctionDTO(
                 auction.getId(),
                 auction.getItemId(),
                 itemName,
@@ -255,6 +398,21 @@ public class AuctionService {
                 auction.getEndTime(),
                 auction.getStatus()
         );
+
+        dto.setItemType(itemType);
+
+        return dto;
+    }
+    private ItemType parseItemType(String raw, ItemType fallback) {
+        if (raw == null || raw.isBlank()) {
+            return fallback;
+        }
+
+        try {
+            return ItemType.valueOf(raw.trim().toUpperCase());
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Loại sản phẩm không hợp lệ.");
+        }
     }
 
     private String resolveWinnerDisplay(String winnerId) {

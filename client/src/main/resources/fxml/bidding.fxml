@@ -1,75 +1,189 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.geometry.*?>
 
-<BorderPane xmlns:fx="http://javafx.com/fxml"
-            fx:controller="controller.ClientBidController"
-            styleClass="scene-bg"
-            prefWidth="1200" prefHeight="750">
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-    <top>
-        <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="12">
-            <Button text="← Back" styleClass="btn-secondary" onAction="#handleBack"/>
-            <Label fx:id="lblItemName" styleClass="topbar-title"/>
-        </HBox>
-    </top>
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="controller.ClientBidController"
+           prefWidth="1200"
+           prefHeight="700"
+           styleClass="app-root">
 
-    <center>
-        <HBox spacing="24" padding="24">
+    <BorderPane styleClass="app-root">
 
-            <!-- LEFT: Bid form + info -->
-            <VBox spacing="16" prefWidth="380">
+        <top>
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="top-navbar">
+                <padding>
+                    <Insets top="10" right="18" bottom="10" left="18"/>
+                </padding>
 
-                <!-- Price card -->
-                <VBox styleClass="card" spacing="8">
-                    <Label text="Current Price" styleClass="label-muted"/>
-                    <Label fx:id="lblCurrentPrice" styleClass="label-price"/>
-                    <Label text="Leading Bidder" styleClass="label-muted"/>
-                    <Label fx:id="lblLeader" styleClass="label-winner"/>
+                <Button text="← Quay lại"
+                        onAction="#handleBack"
+                        styleClass="soft-button"/>
+
+                <VBox spacing="1">
+                    <Label text="Đấu giá nâng cao" styleClass="section-title-small"/>
+                    <Label fx:id="lblItemName"
+                           text="Tên sản phẩm"
+                           wrapText="true"
+                           maxWidth="760"
+                           styleClass="hint-text"/>
                 </VBox>
 
-                <!-- Bid form -->
-                <VBox styleClass="card" spacing="12">
-                    <Label text="Place Your Bid" styleClass="label-title"
-                           style="-fx-font-size:18px;"/>
-                    <TextField fx:id="bidAmountField" promptText="Enter bid amount ($)"/>
-                    <Button text="Place Bid" styleClass="btn-success"
-                            onAction="#handlePlaceBid" maxWidth="Infinity"/>
-                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
 
-                <!-- Auto-bid card -->
-                <VBox styleClass="card" spacing="12">
-                    <Label text="Auto-Bidding" styleClass="label-title"
-                           style="-fx-font-size:16px;"/>
-                    <Label text="Set your maximum and let the system bid for you."
-                           wrapText="true" styleClass="label-muted"/>
-                    <TextField fx:id="maxBidField"   promptText="Max bid ($)"/>
-                    <TextField fx:id="incrementField" promptText="Increment ($)"/>
-                    <Button text="Activate Auto-Bid" styleClass="btn-secondary"
-                            onAction="#handleSetAutoBid" maxWidth="Infinity"/>
-                </VBox>
+                <StackPane styleClass="status-badge status-live">
+                    <Label text="Đang theo dõi"/>
+                </StackPane>
+            </HBox>
+        </top>
 
-                <!-- Bid chart button -->
-                <Button text="📊 Bid Chart" styleClass="btn-secondary"
-                        onAction="#handleViewBidChart" maxWidth="Infinity"/>
-            </VBox>
+        <center>
+            <ScrollPane fitToWidth="true"
+                        fitToHeight="true"
+                        styleClass="content-scroll">
+                <content>
+                    <HBox spacing="18" styleClass="page-shell">
+                        <padding>
+                            <Insets top="16" right="22" bottom="22" left="22"/>
+                        </padding>
 
-            <!-- RIGHT: Bid history -->
-            <VBox spacing="12" HBox.hgrow="ALWAYS">
-                <Label text="Bid History" styleClass="label-title"
-                       style="-fx-font-size:18px;"/>
-                <TableView fx:id="bidHistoryTable" VBox.vgrow="ALWAYS">
-                    <columns>
-                        <TableColumn fx:id="colBidder" text="Bidder"    prefWidth="200"/>
-                        <TableColumn fx:id="colAmount" text="Amount"    prefWidth="140"/>
-                        <TableColumn fx:id="colTime"   text="Timestamp" prefWidth="220"/>
-                    </columns>
-                    <placeholder>
-                        <Label text="No bids yet. Be the first!" styleClass="label-muted"/>
-                    </placeholder>
-                </TableView>
-            </VBox>
-        </HBox>
-    </center>
-</BorderPane>
+                        <VBox spacing="14" prefWidth="360" minWidth="360" maxWidth="360">
+
+                            <VBox spacing="10" styleClass="price-panel">
+                                <Label text="Giá hiện tại" styleClass="price-panel-label"/>
+                                <Label fx:id="lblCurrentPrice"
+                                       text="0 VND"
+                                       wrapText="true"
+                                       styleClass="price-panel-value"/>
+
+                                <VBox styleClass="mini-stat">
+                                    <Label text="Người giữ giá" styleClass="mini-stat-label"/>
+                                    <Label fx:id="lblLeader"
+                                           text="Chưa có"
+                                           wrapText="true"
+                                           styleClass="mini-stat-value"/>
+                                </VBox>
+                            </VBox>
+
+                            <VBox spacing="10" styleClass="detail-card">
+                                <Label text="Đặt giá thủ công" styleClass="section-title-small"/>
+
+                                <TextField fx:id="bidAmountField"
+                                           promptText="Nhập số tiền muốn đặt..."
+                                           styleClass="modern-input"/>
+
+                                <Button text="Đặt giá ngay"
+                                        onAction="#handlePlaceBid"
+                                        maxWidth="Infinity"
+                                        styleClass="big-primary-button"/>
+
+                                <Label text="Giá đặt phải cao hơn giá hiện tại."
+                                       wrapText="true"
+                                       styleClass="hint-text"/>
+                            </VBox>
+
+                            <VBox spacing="10" styleClass="detail-card">
+                                <Label text="Đấu giá tự động Auto-Bid"
+                                       styleClass="section-title-small"/>
+
+                                <Label text="Đặt mức tối đa, hệ thống sẽ tự động đấu thay bạn."
+                                       wrapText="true"
+                                       styleClass="hint-text"/>
+
+                                <TextField fx:id="maxBidField"
+                                           promptText="Nhập giá tối đa..."
+                                           styleClass="modern-input"/>
+
+                                <TextField fx:id="incrementField"
+                                           promptText="Nhập bước giá..."
+                                           styleClass="modern-input"/>
+
+                                <Button text="Kích hoạt Auto-Bid"
+                                        onAction="#handleSetAutoBid"
+                                        maxWidth="Infinity"
+                                        styleClass="big-secondary-button"/>
+
+                                <Label text="Auto-Bid sẽ không vượt quá mức giá tối đa."
+                                       wrapText="true"
+                                       styleClass="hint-text"/>
+                            </VBox>
+
+                            <Button text="Biểu đồ giá"
+                                    onAction="#handleViewBidChart"
+                                    maxWidth="Infinity"
+                                    styleClass="big-secondary-button"/>
+                        </VBox>
+
+                        <VBox spacing="12" HBox.hgrow="ALWAYS" styleClass="detail-card">
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Label text="Lịch sử đấu giá realtime"
+                                       styleClass="section-title-small"/>
+
+                                <Region HBox.hgrow="ALWAYS"/>
+
+                                <StackPane styleClass="status-badge status-live">
+                                    <Label text="Đang theo dõi"/>
+                                </StackPane>
+                            </HBox>
+
+                            <Separator/>
+
+                            <VBox spacing="0"
+                                  VBox.vgrow="ALWAYS"
+                                  styleClass="bid-history-wrapper">
+
+                                <HBox alignment="CENTER_LEFT"
+                                      spacing="12"
+                                      styleClass="bid-history-header">
+
+                                    <Label text="Người đặt"
+                                           maxWidth="Infinity"
+                                           HBox.hgrow="ALWAYS"
+                                           styleClass="bid-history-header-text"/>
+
+                                    <Label text="Số tiền"
+                                           prefWidth="180"
+                                           styleClass="bid-history-header-text"/>
+
+                                    <Label text="Thời gian"
+                                           prefWidth="210"
+                                           styleClass="bid-history-header-text"/>
+
+                                    <Label text="Trạng thái"
+                                           prefWidth="130"
+                                           styleClass="bid-history-header-text"/>
+                                </HBox>
+
+                                <ScrollPane fitToWidth="true"
+                                            prefHeight="460"
+                                            styleClass="bid-history-scroll">
+                                    <content>
+                                        <VBox fx:id="bidHistoryList"
+                                              spacing="10"
+                                              styleClass="bid-history-list"/>
+                                    </content>
+                                </ScrollPane>
+                            </VBox>
+
+                            <Label text="Dữ liệu được cập nhật theo thời gian thực qua WebSocket."
+                                   wrapText="true"
+                                   styleClass="hint-text"/>
+                        </VBox>
+
+                    </HBox>
+                </content>
+            </ScrollPane>
+        </center>
+    </BorderPane>
+</StackPane>

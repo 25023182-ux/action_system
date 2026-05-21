@@ -46,6 +46,8 @@ public class LoginController {
 
         if (statusLabel != null) {
             statusLabel.setText("");
+            statusLabel.setVisible(false);
+            statusLabel.managedProperty().bind(statusLabel.visibleProperty());
         }
     }
 
@@ -55,8 +57,8 @@ public class LoginController {
         String password = passwordField.getText() == null ? "" : passwordField.getText();
 
         if (username.isEmpty() || password.isEmpty()) {
-            showStatus("Vui lÃ²ng nháº­p tÃªn Ä‘Äƒng nháº­p vÃ  máº­t kháº©u.");
-            AlertUtil.showError("Login", "Username and password are required.");
+            showStatus("Vui lòng nhập tên đăng nhập và mật khẩu.");
+            AlertUtil.showError("Đăng nhập", "Tên đăng nhập và mật khẩu là bắt buộc.");
             return;
         }
 
@@ -67,10 +69,10 @@ public class LoginController {
             String token = ApiClient.getInstance().getAuthToken();
             RealtimeClient.getInstance().connect(token);
 
-            showStatus("ÄÄƒng nháº­p thÃ nh cÃ´ng.");
+            showStatus("Đăng nhập thành công.");
             navigateToDashboard(user);
         } catch (Exception e) {
-            showStatus("ÄÄƒng nháº­p tháº¥t báº¡i.");
+            showStatus("Đăng nhập thất bại.");
             AlertUtil.showError("Login Failed", e.getMessage());
         }
     }
@@ -84,32 +86,32 @@ public class LoginController {
         String role = roleBox == null || roleBox.getValue() == null ? "BIDDER" : roleBox.getValue();
 
         if (username.isEmpty() || email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
-            showStatus("Vui lÃ²ng nháº­p Ä‘áº§y Ä‘á»§ thÃ´ng tin.");
-            AlertUtil.showError("Register", "All fields are required.");
+            showStatus("Vui lòng nhập đầy đủ thông tin.");
+            AlertUtil.showError("Đăng ký", "Vui lòng nhập đầy đủ thông tin.");            AlertUtil.showError("Register", "All fields are required.");
             return;
         }
 
         if (!isValidEmail(email)) {
-            showStatus("Email khÃ´ng há»£p lá»‡.");
-            AlertUtil.showError("Register", "Please enter a valid email address.");
+            showStatus("Email không hợp lệ.");
+            AlertUtil.showError("Đăng ký", "Vui lòng nhập email hợp lệ.");            AlertUtil.showError("Register", "Please enter a valid email address.");
             return;
         }
 
         if (password.length() < 6) {
-            showStatus("Máº­t kháº©u quÃ¡ ngáº¯n.");
-            AlertUtil.showError("Register", "Password must be at least 6 characters.");
+            showStatus("Mật khẩu quá ngắn.");
+            AlertUtil.showError("Đăng ký", "Mật khẩu phải có ít nhất 6 ký tự.");            AlertUtil.showError("Register", "Password must be at least 6 characters.");
             return;
         }
 
         if (!password.equals(confirmPassword)) {
-            showStatus("Máº­t kháº©u nháº­p láº¡i khÃ´ng khá»›p.");
-            AlertUtil.showError("Register", "Password and confirm password do not match.");
+            showStatus("Mật khẩu nhập lại không khớp.");
+            AlertUtil.showError("Đăng ký", "Mật khẩu và xác nhận mật khẩu không khớp.");            AlertUtil.showError("Register", "Password and confirm password do not match.");
             return;
         }
 
         if ("ADMIN".equalsIgnoreCase(role)) {
-            showStatus("KhÃ´ng Ä‘Æ°á»£c Ä‘Äƒng kÃ½ tÃ i khoáº£n Admin.");
-            AlertUtil.showError("Register", "Admin account must be created by system seed/database.");
+            showStatus("Không được đăng ký tài khoản Admin.");
+            AlertUtil.showError("Đăng ký", "Tài khoản Admin phải được tạo sẵn bởi hệ thống.");            AlertUtil.showError("Register", "Admin account must be created by system seed/database.");
             return;
         }
 
@@ -125,9 +127,8 @@ public class LoginController {
         // On registration success (runs on FX thread)
         registerTask.setOnSucceeded(event -> {
             clearRegisterForm();
-            showStatus("ÄÄƒng kÃ½ thÃ nh cÃ´ng. Vui lÃ²ng Ä‘Äƒng nháº­p.");
-            AlertUtil.showSuccess("Registration successful! Please log in.");
-
+            showStatus("Đăng ký thành công. Vui lòng đăng nhập.");
+            AlertUtil.showSuccess("Đăng ký thành công. Vui lòng đăng nhập.");
             if (tabPane != null) {
                 tabPane.getSelectionModel().select(0);
             }
@@ -142,8 +143,8 @@ public class LoginController {
             if (exception != null) {
                 exception.printStackTrace();
                 String errorMessage = getErrorMessage(exception);
-                showStatus("ÄÄƒng kÃ½ tháº¥t báº¡i.");
-                AlertUtil.showError("Registration Failed", errorMessage);
+                showStatus("Đăng ký thất bại.");
+                AlertUtil.showError("Đăng ký thất bại", errorMessage);
             }
         });
 
@@ -153,7 +154,11 @@ public class LoginController {
 
     @FXML
     private void handleGoToRegister() {
-        if (tabPane != null) {
+        openRegisterTab();
+    }
+
+    public void openRegisterTab() {
+        if (tabPane != null && tabPane.getTabs().size() > 1) {
             tabPane.getSelectionModel().select(1);
         }
     }
@@ -206,34 +211,33 @@ public class LoginController {
 
     private void showStatus(String message) {
         if (statusLabel != null) {
-            statusLabel.setText(message);
+            statusLabel.setText(message == null ? "" : message);
+            statusLabel.setVisible(message != null && !message.isBlank());
         }
     }
-
     /**
      * Convert exception to user-readable error message
      */
     private String getErrorMessage(Throwable exception) {
         if (exception instanceof ConnectException) {
             // Server not reachable
-            return "KhÃ´ng káº¿t ná»‘i Ä‘Æ°á»£c server. HÃ£y kiá»ƒm tra server/API URL.";
-        } else if (exception instanceof SocketTimeoutException) {
+            return "Không kết nối được server. Hãy kiểm tra server hoặc API URL.";        } else if (exception instanceof SocketTimeoutException) {
             // Connection timeout
-            return "Káº¿t ná»‘i server quÃ¡ lÃ¢u. Vui lÃ²ng thá»­ láº¡i.";
+            return "Kết nối server quá lâu. Vui lòng thử lại.";
         } else if (exception instanceof IOException) {
             // IO error - check for auth failure in message
             String msg = exception.getMessage();
             if (msg != null && (msg.contains("401") || msg.contains("403") || msg.contains("Unauthorized"))) {
-                return "TÃªn Ä‘Äƒng nháº­p hoáº·c máº­t kháº©u khÃ´ng Ä‘Ãºng.";
+                return "Tên đăng nhập hoặc mật khẩu không đúng.";
             }
-            return "Lá»—i káº¿t ná»‘i: " + msg;
+            return "Lỗi kết nối: " + msg;
         } else {
             // Generic error - try to use exception message
             String msg = exception.getMessage();
             if (msg != null && !msg.isEmpty()) {
                 return msg;
             }
-            return "Thao tÃ¡c tháº¥t báº¡i. Vui lÃ²ng thá»­ láº¡i.";
+            return "Thao tác thất bại. Vui lòng thử lại.";
         }
     }
 }

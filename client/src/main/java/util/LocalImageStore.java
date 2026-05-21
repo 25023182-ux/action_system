@@ -59,6 +59,7 @@ public final class LocalImageStore {
     private static String normalizeKey(String value) {
         return value.trim().toLowerCase()
                 .replaceAll("\\s+", " ")
-                .replace("Ä‘", "d");
+                .replace("đ", "d");
     }
 }
+

@@ -270,6 +270,25 @@ public class AuctionRepository {
             statement.executeUpdate();
         }
     }
+    public void updateAuctionTimes(String auctionId,
+                                   LocalDateTime newStartTime,
+                                   LocalDateTime newEndTime) throws SQLException {
+        String sql = """
+            UPDATE auctions
+            SET start_time = ?, end_time = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """;
+
+        try (Connection connection = conn();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setTimestamp(1, Timestamp.valueOf(newStartTime));
+            statement.setTimestamp(2, Timestamp.valueOf(newEndTime));
+            statement.setString(3, auctionId);
+
+            statement.executeUpdate();
+        }
+    }
 
     public void delete(String id) throws SQLException {
         String sql = "DELETE FROM auctions WHERE id = ?";

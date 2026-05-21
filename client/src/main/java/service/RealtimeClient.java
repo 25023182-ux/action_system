@@ -18,15 +18,10 @@ public class RealtimeClient implements WebSocket.Listener {
 
     private static final String WS_URL = resolveWsUrl();
 
-    /**
-     * Resolve WS_URL from multiple sources:
-     * 1. System property: ws.url (highest priority)
-     * 2. Environment variable: WS_URL
-     * 3. Default: ws://localhost:8081
-     */
+    // Lấy ws url từ config
     private static String resolveWsUrl() {
         String url = ClientConfig.get("ws.url", "ws://localhost:8081");
-        // Trim trailing slash
+        // Xoá dấu / cuối url
         url = url.replaceAll("/+$", "");
         System.out.println("[RealtimeClient] WS_URL = " + url);
         return url;
@@ -51,6 +46,7 @@ public class RealtimeClient implements WebSocket.Listener {
 
         return instance;
     }
+
 
     public synchronized void connect() {
         connect(null);

@@ -8,9 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * CRUD cáº¥u hÃ¬nh auto-bid.
- */
+
 public class AutoBidRepository {
 
     private Connection conn() throws SQLException {

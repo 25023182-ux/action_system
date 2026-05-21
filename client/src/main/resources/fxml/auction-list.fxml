@@ -20,131 +20,182 @@
             fx:controller="controller.ClientAuctionController"
             styleClass="app-root">
 
-    <top>
-        <VBox spacing="18" styleClass="page-shell">
-            <padding>
-                <Insets top="22" right="28" bottom="18" left="28"/>
-            </padding>
-
-            <HBox alignment="CENTER_LEFT" spacing="18" styleClass="top-navbar">
-                <HBox alignment="CENTER_LEFT" spacing="12">
-                    <StackPane styleClass="brand-logo">
-                        <Label text="A" styleClass="brand-logo-text"/>
-                    </StackPane>
-
-                    <VBox spacing="2">
-                        <Label text="AuctionHub" styleClass="brand-title"/>
-                        <Label text="Nền tảng đấu giá trực tuyến thông minh" styleClass="brand-subtitle"/>
-                    </VBox>
-                </HBox>
-
-                <Region HBox.hgrow="ALWAYS"/>
-
-                <HBox alignment="CENTER" spacing="8" styleClass="nav-group">
-                    <Button fx:id="homeNavButton"
-                            text="Trang chủ"
-                            onAction="#handleHome"
-                            styleClass="nav-chip nav-chip-active"/>
-
-                    <Button fx:id="runningNavButton"
-                            text="Đang diễn ra"
-                            onAction="#handleOpenAuctions"
-                            styleClass="nav-chip"/>
-
-                    <Button fx:id="endingSoonNavButton"
-                            text="Sắp kết thúc"
-                            onAction="#handleEndingSoon"
-                            styleClass="nav-chip"/>
-
-                    <Button text="Lịch sử"
-                            onAction="#handleBidHistory"
-                            styleClass="nav-chip"/>
-
-                    <Button text="Bán hàng"
-                            onAction="#handleSellerDashboard"
-                            styleClass="nav-chip"/>
-                </HBox>
-
-                <Region HBox.hgrow="ALWAYS"/>
-
-                <Button text="🔔" onAction="#handleNotifications" styleClass="icon-button"/>
-
-                <VBox alignment="CENTER_RIGHT" spacing="2" styleClass="user-chip">
-                    <Label fx:id="usernameLabel" text="user" styleClass="user-chip-text"/>
-                    <Label fx:id="roleLabel" text="BIDDER" styleClass="brand-subtitle"/>
-                </VBox>
-
-                <Button text="Đăng xuất" onAction="#handleLogout" styleClass="danger-soft-button"/>
-            </HBox>
-
-            <HBox spacing="22" styleClass="hero-section">
-                <VBox spacing="14" HBox.hgrow="ALWAYS">
-                    <Label text="Khám phá các phiên đấu giá nổi bật" styleClass="hero-title"/>
-
-                    <Label text="Theo dõi giá realtime, lọc theo trạng thái, xem nhanh chi tiết và tham gia đấu giá trong một giao diện hiện đại."
-                           wrapText="true"
-                           styleClass="hero-subtitle"/>
-
-                    <HBox spacing="10">
-                        <TextField fx:id="searchField"
-                                   promptText="Tìm theo tên sản phẩm / phiên đấu giá..."
-                                   HBox.hgrow="ALWAYS"
-                                   styleClass="hero-search"/>
-
-                        <ComboBox fx:id="statusFilter"
-                                  prefWidth="170"
-                                  styleClass="hero-combo"/>
-
-                        <Button text="Tìm kiếm"
-                                onAction="#handleSearch"
-                                styleClass="primary-button"/>
-
-                        <Button text="Làm mới"
-                                onAction="#handleRefresh"
-                                styleClass="secondary-button"/>
-                    </HBox>
-                </VBox>
-
-                <VBox spacing="14" prefWidth="420">
-                    <HBox spacing="12">
-                        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
-                            <Label text="Đang mở" styleClass="stat-label"/>
-                            <Label fx:id="liveCountLabel" text="0" styleClass="stat-value"/>
-                        </VBox>
-
-                        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
-                            <Label text="Sắp mở" styleClass="stat-label"/>
-                            <Label fx:id="upcomingCountLabel" text="0" styleClass="stat-value"/>
-                        </VBox>
-
-                        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
-                            <Label text="Đã kết thúc" styleClass="stat-label"/>
-                            <Label fx:id="endedCountLabel" text="0" styleClass="stat-value"/>
-                        </VBox>
-                    </HBox>
-
-                    <VBox styleClass="stat-card stat-card-highlight">
-                        <Label text="Kết quả lọc" styleClass="stat-label"/>
-                        <Label fx:id="resultCountLabel" text="0 phiên đấu giá" styleClass="stat-value-large"/>
-                    </VBox>
-                </VBox>
-            </HBox>
-        </VBox>
-    </top>
-
     <center>
-        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" styleClass="content-scroll" pannable="true">
+        <ScrollPane fitToWidth="true"
+                    hbarPolicy="NEVER"
+                    vbarPolicy="AS_NEEDED"
+                    styleClass="content-scroll"
+                    pannable="true">
+
             <content>
                 <VBox spacing="20" styleClass="page-shell">
                     <padding>
-                        <Insets top="0" right="28" bottom="28" left="28"/>
+                        <Insets top="22" right="28" bottom="28" left="28"/>
                     </padding>
+
+                    <HBox alignment="CENTER_LEFT" spacing="18" styleClass="top-navbar">
+
+                        <HBox alignment="CENTER_LEFT" spacing="12">
+                            <StackPane styleClass="brand-logo">
+                                <Label text="A" styleClass="brand-logo-text"/>
+                            </StackPane>
+
+                            <VBox spacing="2">
+                                <Label text="AuctionHub" styleClass="brand-title"/>
+                                <Label text="Nền tảng đấu giá trực tuyến thông minh"
+                                       styleClass="brand-subtitle"/>
+                            </VBox>
+                        </HBox>
+
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                        <HBox alignment="CENTER" spacing="8" styleClass="nav-group">
+                            <Button fx:id="homeNavButton"
+                                    text="Trang chủ"
+                                    onAction="#handleHome"
+                                    styleClass="nav-chip"/>
+
+                            <Button fx:id="runningNavButton"
+                                    text="Đang diễn ra"
+                                    onAction="#handleOpenAuctions"
+                                    styleClass="nav-chip"/>
+
+                            <Button fx:id="endingSoonNavButton"
+                                    text="Sắp kết thúc"
+                                    onAction="#handleEndingSoon"
+                                    styleClass="nav-chip"/>
+
+                            <Button text="Lịch sử"
+                                    onAction="#handleBidHistory"
+                                    styleClass="nav-chip"/>
+
+                            <Button text="Ví của tôi"
+                                    onAction="#handleWallet"
+                                    styleClass="nav-chip"/>
+
+                            <Button text="Bán hàng"
+                                    onAction="#handleSellerDashboard"
+                                    styleClass="nav-chip"/>
+                        </HBox>
+
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                        <Button text="🔔"
+                                onAction="#handleNotifications"
+                                styleClass="icon-button"/>
+
+                        <HBox fx:id="authBox"
+                              alignment="CENTER"
+                              spacing="10">
+                            <Button fx:id="loginButton"
+                                    text="Đăng nhập"
+                                    onAction="#handleLogin"
+                                    styleClass="secondary-button"/>
+
+                            <Button fx:id="registerButton"
+                                    text="Đăng ký"
+                                    onAction="#handleRegister"
+                                    styleClass="primary-button"/>
+                        </HBox>
+
+                        <VBox fx:id="userBox"
+                              alignment="CENTER_RIGHT"
+                              spacing="2"
+                              styleClass="user-chip"
+                              visible="false"
+                              managed="false">
+                            <Label fx:id="usernameLabel"
+                                   text="user"
+                                   styleClass="user-chip-text"/>
+
+                            <Label fx:id="roleLabel"
+                                   text="BIDDER"
+                                   styleClass="brand-subtitle"/>
+                        </VBox>
+
+                        <Button fx:id="authButton"
+                                text="Đăng xuất"
+                                onAction="#handleLogout"
+                                visible="false"
+                                managed="false"
+                                styleClass="danger-soft-button"/>
+
+                    </HBox>
+
+                    <HBox spacing="22" styleClass="hero-section">
+                        <VBox spacing="14" HBox.hgrow="ALWAYS">
+                            <Label text="Khám phá các phiên đấu giá nổi bật"
+                                   styleClass="hero-title"/>
+
+                            <Label text="Theo dõi giá realtime, lọc theo trạng thái, xem nhanh chi tiết và tham gia đấu giá trong một giao diện hiện đại."
+                                   wrapText="true"
+                                   styleClass="hero-subtitle"/>
+
+                            <HBox spacing="10">
+
+                                <TextField fx:id="searchField"
+                                           promptText="Tìm theo tên sản phẩm / phiên đấu giá..."
+                                           HBox.hgrow="ALWAYS"
+                                           styleClass="hero-search"/>
+
+                                <ComboBox fx:id="categoryFilter"
+                                          prefWidth="170"
+                                          promptText="Loại sản phẩm"
+                                          styleClass="hero-combo"/>
+
+                                <ComboBox fx:id="statusFilter"
+                                          prefWidth="170"
+                                          promptText="Trạng thái"
+                                          styleClass="hero-combo"/>
+                                <ComboBox fx:id="sortFilter"
+                                          prefWidth="170"
+                                          promptText="Sắp xếp"
+                                          styleClass="hero-combo"/>
+
+                                <Button text="Tìm kiếm"
+                                        onAction="#handleSearch"
+                                        styleClass="primary-button"/>
+
+                                <Button text="Làm mới"
+                                        onAction="#handleRefresh"
+                                        styleClass="secondary-button"/>
+
+                            </HBox>
+                        </VBox>
+
+                        <VBox spacing="14" prefWidth="420">
+                            <HBox spacing="12">
+                                <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                                    <Label text="Đang mở" styleClass="stat-label"/>
+                                    <Label fx:id="liveCountLabel" text="0" styleClass="stat-value"/>
+                                </VBox>
+
+                                <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                                    <Label text="Sắp mở" styleClass="stat-label"/>
+                                    <Label fx:id="upcomingCountLabel" text="0" styleClass="stat-value"/>
+                                </VBox>
+
+                                <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                                    <Label text="Đã kết thúc" styleClass="stat-label"/>
+                                    <Label fx:id="endedCountLabel" text="0" styleClass="stat-value"/>
+                                </VBox>
+                            </HBox>
+
+                            <VBox styleClass="stat-card stat-card-highlight">
+                                <Label text="Kết quả lọc" styleClass="stat-label"/>
+                                <Label fx:id="resultCountLabel"
+                                       text="0 phiên đấu giá"
+                                       styleClass="stat-value-large"/>
+                            </VBox>
+                        </VBox>
+                    </HBox>
 
                     <VBox spacing="10">
                         <HBox alignment="CENTER_LEFT">
                             <Label text="Phiên đấu giá nổi bật" styleClass="section-title"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Label text="Nhấn “Xem chi tiết” để vào phòng đấu giá" styleClass="section-caption"/>
+                            <Label text="Nhấn “Xem chi tiết” để vào phòng đấu giá"
+                                   styleClass="section-caption"/>
                         </HBox>
                         <Separator styleClass="section-separator"/>
                     </VBox>
@@ -156,21 +207,30 @@
                               prefTileWidth="360"
                               styleClass="auction-tile-pane"/>
 
-                    <StackPane fx:id="emptyStatePane" visible="false" managed="false" styleClass="empty-state-pane">
+                    <StackPane fx:id="emptyStatePane"
+                               visible="false"
+                               managed="false"
+                               styleClass="empty-state-pane">
                         <VBox alignment="CENTER" spacing="12">
-                            <Label text="Không có phiên đấu giá phù hợp" styleClass="empty-title"/>
-                            <Label text="Hãy thử đổi từ khóa hoặc bộ lọc trạng thái." styleClass="empty-subtitle"/>
+                            <Label text="Không có phiên đấu giá phù hợp"
+                                   styleClass="empty-title"/>
+                            <Label text="Hãy thử đổi từ khóa hoặc bộ lọc trạng thái."
+                                   styleClass="empty-subtitle"/>
                         </VBox>
                     </StackPane>
 
                     <VBox spacing="12" styleClass="info-banner">
                         <Label text="Mẹo sử dụng" styleClass="info-banner-title"/>
                         <FlowPane hgap="12" vgap="12">
-                            <Label text="• Một tài khoản có thể vừa Bidder vừa Seller" styleClass="info-chip"/>
-                            <Label text="• Đấu giá realtime qua socket" styleClass="info-chip"/>
-                            <Label text="• Admin được tạo sẵn trong database" styleClass="info-chip"/>
+                            <Label text="• Một tài khoản có thể vừa Bidder vừa Seller"
+                                   styleClass="info-chip"/>
+                            <Label text="• Đấu giá realtime qua socket"
+                                   styleClass="info-chip"/>
+                            <Label text="• Admin được tạo sẵn trong database"
+                                   styleClass="info-chip"/>
                         </FlowPane>
                     </VBox>
+
                 </VBox>
             </content>
         </ScrollPane>

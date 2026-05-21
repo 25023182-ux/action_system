@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane fx:id="rootPane"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.WalletViewController"
+            prefWidth="1200"
+            prefHeight="760"
+            styleClass="app-root">
+
+    <top>
+        <VBox styleClass="page-shell" spacing="16">
+            <padding>
+                <Insets top="22" right="28" bottom="16" left="28"/>
+            </padding>
+
+            <HBox alignment="CENTER_LEFT" spacing="14" styleClass="top-navbar">
+                <Button text="← Quay lại" onAction="#handleBack" styleClass="soft-button"/>
+
+                <VBox spacing="2">
+                    <Label text="Ví của tôi" styleClass="brand-title"/>
+                    <Label text="Quản lý số dư, tiền đang khóa và lịch sử giao dịch"
+                           styleClass="brand-subtitle"/>
+                </VBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Button text="Làm mới" onAction="#handleRefresh" styleClass="soft-button"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="20" styleClass="page-shell">
+            <padding>
+                <Insets top="0" right="28" bottom="28" left="28"/>
+            </padding>
+
+            <HBox spacing="18">
+                <VBox spacing="8" styleClass="wallet-card" HBox.hgrow="ALWAYS">
+                    <Label text="Tổng số dư" styleClass="wallet-card-label"/>
+                    <Label fx:id="balanceLabel" text="0 VND" styleClass="wallet-amount"/>
+                    <Label text="Toàn bộ tiền trong ví" styleClass="wallet-card-caption"/>
+                </VBox>
+
+                <VBox spacing="8" styleClass="wallet-card wallet-card-warning" HBox.hgrow="ALWAYS">
+                    <Label text="Đang khóa" styleClass="wallet-card-label"/>
+                    <Label fx:id="lockedBalanceLabel" text="0 VND" styleClass="wallet-amount"/>
+                    <Label text="Tiền đang giữ cho phiên đấu giá" styleClass="wallet-card-caption"/>
+                </VBox>
+
+                <VBox spacing="8" styleClass="wallet-card wallet-card-success" HBox.hgrow="ALWAYS">
+                    <Label text="Có thể dùng" styleClass="wallet-card-label"/>
+                    <Label fx:id="availableBalanceLabel" text="0 VND" styleClass="wallet-amount"/>
+                    <Label text="Số dư khả dụng để đặt giá" styleClass="wallet-card-caption"/>
+                </VBox>
+            </HBox>
+
+            <HBox spacing="12" alignment="CENTER_LEFT" styleClass="wallet-deposit-panel">
+                <Label text="Nạp tiền demo" styleClass="section-title-small"/>
+
+                <TextField fx:id="depositAmountField"
+                           promptText="Nhập số tiền"
+                           prefWidth="260"
+                           styleClass="modern-input"/>
+
+                <Button fx:id="depositButton"
+                        text="Nạp tiền"
+                        onAction="#handleDeposit"
+                        styleClass="big-primary-button"/>
+
+                <Label fx:id="statusLabel" text="" styleClass="wallet-status-text"/>
+            </HBox>
+
+            <VBox spacing="14" VBox.vgrow="ALWAYS" styleClass="table-panel">
+                <VBox spacing="2">
+                    <Label text="Lịch sử giao dịch" styleClass="section-title"/>
+                    <Label text="Theo dõi nạp tiền, khóa tiền, mở khóa và thanh toán"
+                           styleClass="section-caption"/>
+                </VBox>
+
+                <VBox spacing="0" VBox.vgrow="ALWAYS" styleClass="bid-history-wrapper">
+                    <HBox spacing="12" styleClass="bid-history-header">
+                        <Label text="Thời gian" prefWidth="145" styleClass="bid-history-header-text"/>
+                        <Label text="Loại" prefWidth="115" styleClass="bid-history-header-text"/>
+                        <Label text="Số tiền" prefWidth="150" styleClass="bid-history-header-text"/>
+                        <Label text="Nội dung" HBox.hgrow="ALWAYS" styleClass="bid-history-header-text"/>
+                        <Label text="Số dư" prefWidth="225" styleClass="bid-history-header-text"/>
+                        <Label text="Tiền khóa" prefWidth="225" styleClass="bid-history-header-text"/>
+                    </HBox>
+
+                    <ScrollPane fitToWidth="true"
+                                hbarPolicy="NEVER"
+                                VBox.vgrow="ALWAYS"
+                                styleClass="bid-history-scroll">
+                        <content>
+                            <VBox fx:id="transactionListBox"
+                                  spacing="10"
+                                  styleClass="bid-history-list"/>
+                        </content>
+                    </ScrollPane>
+                </VBox>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

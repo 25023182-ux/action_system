@@ -7,7 +7,7 @@ import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import service.RealtimeClient;
-
+import controller.SessionContext;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -22,8 +22,9 @@ public class MainApp extends Application {
     public void start(Stage primaryStage) throws Exception {
         Locale.setDefault(new Locale("vi", "VN"));
 
-        Parent root = loadFXML("/fxml/login.fxml");
+        SessionContext.clear();
 
+        Parent root = loadFXML("/fxml/auction-list.fxml");
         Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
         addStylesheet(scene, "/css/style.css");
 

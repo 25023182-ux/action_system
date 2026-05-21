@@ -1,24 +1,31 @@
 package controller;
 
 import javafx.application.Platform;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+
 import model.AuctionModel;
 import model.BidModel;
 import service.ClientBiddingService;
 import service.RealtimeClient;
 import util.AlertUtil;
+
+import java.text.NumberFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 public class ClientBidController {
 
@@ -28,39 +35,21 @@ public class ClientBidController {
     @FXML private Label lblTimeLeft;
 
     @FXML private TextField bidAmountField;
-    @FXML private TableView<BidModel> bidHistoryTable;
-    @FXML private TableColumn<BidModel, String> colBidder;
-    @FXML private TableColumn<BidModel, Double> colAmount;
-    @FXML private TableColumn<BidModel, String> colTime;
-
     @FXML private TextField maxBidField;
     @FXML private TextField incrementField;
 
+    @FXML private VBox bidHistoryList;
+
     private AuctionModel auction;
-    private boolean tableReady = false;
 
     private final ClientBiddingService clientBiddingService = new ClientBiddingService();
-    private final ObservableList<BidModel> bids = FXCollections.observableArrayList();
+    private final NumberFormat currencyFormat = NumberFormat.getInstance(new Locale("vi", "VN"));
+    private final DateTimeFormatter outputTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
     public void setAuction(AuctionModel auction) {
         this.auction = auction;
-
-        setupTable();
         refresh();
         subscribeRealtime();
-    }
-
-    private void setupTable() {
-        if (tableReady) {
-            return;
-        }
-
-        colBidder.setCellValueFactory(new PropertyValueFactory<>("bidderUsername"));
-        colAmount.setCellValueFactory(new PropertyValueFactory<>("amount"));
-        colTime.setCellValueFactory(new PropertyValueFactory<>("timestamp"));
-
-        bidHistoryTable.setItems(bids);
-        tableReady = true;
     }
 
     private void subscribeRealtime() {
@@ -83,16 +72,17 @@ public class ClientBidController {
             return;
         }
 
-        lblItemName.setText(auction.getItemName());
-        lblCurrentPrice.setText(String.format("$%.2f", auction.getCurrentPrice()));
+        lblItemName.setText(safe(auction.getItemName(), "Sản phẩm đấu giá"));
+        lblCurrentPrice.setText(formatCurrency(auction.getCurrentPrice()));
+
         lblLeader.setText(
                 auction.getCurrentWinner() != null && !auction.getCurrentWinner().isBlank()
                         ? auction.getCurrentWinner()
-                        : "No bids yet"
+                        : "Chưa có người giữ giá"
         );
 
         if (lblTimeLeft != null) {
-            lblTimeLeft.setText(auction.getEndTime());
+            lblTimeLeft.setText(safe(auction.getEndTime(), "-"));
         }
 
         loadBidHistory();
@@ -101,29 +91,94 @@ public class ClientBidController {
     private void loadBidHistory() {
         try {
             List<BidModel> history = clientBiddingService.getBidHistory(auction.getId());
-            bids.setAll(history);
+
+            history.sort(
+                    Comparator.comparingLong(BidModel::getTimestampEpoch)
+                            .reversed()
+            );
+
+            renderBidHistory(history);
         } catch (Exception e) {
             AlertUtil.showError("Load Error", e.getMessage());
         }
     }
 
+    private void renderBidHistory(List<BidModel> history) {
+        bidHistoryList.getChildren().clear();
+
+        if (history == null || history.isEmpty()) {
+            VBox emptyBox = new VBox(8);
+            emptyBox.setAlignment(Pos.CENTER);
+            emptyBox.setMinHeight(360);
+            emptyBox.getStyleClass().add("bid-empty-box");
+
+            Label title = new Label("Chưa có lượt đặt giá");
+            title.getStyleClass().add("section-title-small");
+
+            Label subtitle = new Label("Hãy là người đầu tiên tham gia phiên đấu giá này.");
+            subtitle.getStyleClass().add("hint-text");
+
+            emptyBox.getChildren().addAll(title, subtitle);
+            bidHistoryList.getChildren().add(emptyBox);
+            return;
+        }
+
+        for (int i = 0; i < history.size(); i++) {
+            BidModel bid = history.get(i);
+            bidHistoryList.getChildren().add(createBidRow(bid, i));
+        }
+    }
+
+    private HBox createBidRow(BidModel bid, int index) {
+        HBox row = new HBox(12);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("bid-history-row");
+
+        if (index == 0) {
+            row.getStyleClass().add("bid-history-row-latest");
+        }
+
+        Label bidder = new Label(safe(bid.getBidderUsername(), "-"));
+        bidder.getStyleClass().add("bid-history-bidder");
+        bidder.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(bidder, Priority.ALWAYS);
+
+        Label amount = new Label(formatCurrency(bid.getAmount()));
+        amount.getStyleClass().add("bid-history-amount");
+        amount.setPrefWidth(190);
+
+        Label time = new Label(formatTime(bid.getTimestamp()));
+        time.getStyleClass().add("bid-history-time");
+        time.setPrefWidth(220);
+
+        Label status = new Label("✓ Hợp lệ");
+        status.getStyleClass().add("bid-history-status");
+        status.setPrefWidth(140);
+
+        row.getChildren().addAll(bidder, amount, time, status);
+        return row;
+    }
+
     @FXML
     private void handlePlaceBid() {
-        String raw = bidAmountField.getText().trim();
+        if (SessionContext.getCurrentUser() == null) {
+            if (AlertUtil.showLoginRequired()) {
+                handleBackToLogin();
+            }
+            return;
+        }
+        String raw = bidAmountField.getText() == null ? "" : bidAmountField.getText().trim();
 
         if (raw.isEmpty()) {
-            AlertUtil.showWarning("Enter a bid amount.");
+            AlertUtil.showWarning("Vui lòng nhập số tiền muốn đặt.");
             return;
         }
 
         try {
-            double amount = Double.parseDouble(raw);
+            double amount = parseMoney(raw);
 
             if (amount <= auction.getCurrentPrice()) {
-                AlertUtil.showError(
-                        "Invalid Bid",
-                        "Your bid must be higher than current price."
-                );
+                AlertUtil.showError("Giá đặt chưa hợp lệ", "Giá đặt phải cao hơn giá hiện tại.");
                 return;
             }
 
@@ -134,44 +189,44 @@ public class ClientBidController {
             );
 
             bidAmountField.clear();
-
-            // KhÃ´ng polling liÃªn tá»¥c. Chá»‰ refresh nháº¹ sau action cá»§a mÃ¬nh Ä‘á»ƒ UI khÃ´ng bá»‹ cháº­m
-            // trong trÆ°á»ng há»£p WebSocket server gá»­i event hÆ¡i trá»….
             refresh();
         } catch (NumberFormatException e) {
-            AlertUtil.showError("Invalid Input", "Please enter a valid number.");
+            AlertUtil.showError("Dữ liệu không hợp lệ", "Vui lòng nhập số tiền hợp lệ.");
         } catch (Exception e) {
-            AlertUtil.showError("Bid Failed", e.getMessage());
+            AlertUtil.showError("Đặt giá thất bại", e.getMessage());
         }
     }
 
     @FXML
     private void handleSetAutoBid() {
-        String rawMaxBid = maxBidField.getText().trim();
-        String rawIncrement = incrementField.getText().trim();
+        if (SessionContext.getCurrentUser() == null) {
+            boolean shouldLogin = AlertUtil.showLoginRequired();
+
+            if (shouldLogin) {
+                handleBackToLogin();
+            }
+
+            return;
+        }
+        String rawMaxBid = maxBidField.getText() == null ? "" : maxBidField.getText().trim();
+        String rawIncrement = incrementField.getText() == null ? "" : incrementField.getText().trim();
 
         if (rawMaxBid.isEmpty() || rawIncrement.isEmpty()) {
-            AlertUtil.showWarning("Enter max bid and increment.");
+            AlertUtil.showWarning("Vui lòng nhập giá tối đa và bước giá.");
             return;
         }
 
         try {
-            double maxBid = Double.parseDouble(rawMaxBid);
-            double increment = Double.parseDouble(rawIncrement);
+            double maxBid = parseMoney(rawMaxBid);
+            double increment = parseMoney(rawIncrement);
 
             if (maxBid <= auction.getCurrentPrice()) {
-                AlertUtil.showError(
-                        "Invalid Auto-bid",
-                        "Max bid must be higher than current price."
-                );
+                AlertUtil.showError("Auto-Bid chưa hợp lệ", "Giá tối đa phải cao hơn giá hiện tại.");
                 return;
             }
 
             if (increment <= 0) {
-                AlertUtil.showError(
-                        "Invalid Auto-bid",
-                        "Increment must be greater than 0."
-                );
+                AlertUtil.showError("Auto-Bid chưa hợp lệ", "Bước giá phải lớn hơn 0.");
                 return;
             }
 
@@ -182,34 +237,48 @@ public class ClientBidController {
                     increment
             );
 
-            AlertUtil.showSuccess("Auto-bid configured successfully.");
+            AlertUtil.showSuccess("Đã kích hoạt Auto-Bid thành công.");
             maxBidField.clear();
             incrementField.clear();
+            refresh();
         } catch (NumberFormatException e) {
-            AlertUtil.showError("Invalid Input", "Enter valid numbers for max bid and increment.");
+            AlertUtil.showError("Dữ liệu không hợp lệ", "Vui lòng nhập số hợp lệ cho Auto-Bid.");
         } catch (Exception e) {
-            AlertUtil.showError("Auto-bid Error", e.getMessage());
+            AlertUtil.showError("Auto-Bid thất bại", e.getMessage());
         }
     }
 
     @FXML
     private void handleBack() throws Exception {
-        RealtimeClient.getInstance().removeBidUpdateListener(auction.getId());
+        if (auction != null) {
+            RealtimeClient.getInstance().removeBidUpdateListener(auction.getId());
+        }
 
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auction-detail.fxml"));
+        loader.setCharset(java.nio.charset.StandardCharsets.UTF_8);
+
         Parent root = loader.load();
 
         AuctionDetailController controller = loader.getController();
         controller.setAuction(auction);
 
+        Scene scene = new Scene(root, 1200, 700);
+
+        var css = getClass().getResource("/css/style.css");
+        if (css != null) {
+            scene.getStylesheets().add(css.toExternalForm());
+        }
+
         Stage stage = (Stage) lblItemName.getScene().getWindow();
-        stage.setScene(new Scene(root, 1200, 750));
+        stage.setTitle("AuctionHub - Chi tiết phiên đấu giá");
+        stage.setScene(scene);
+        stage.show();
     }
 
     @FXML
     private void handleViewBidChart() {
         if (auction == null) {
-            AlertUtil.showError("Error", "No auction loaded.");
+            AlertUtil.showError("Lỗi", "Chưa có phiên đấu giá.");
             return;
         }
 
@@ -228,11 +297,66 @@ public class ClientBidController {
             }
 
             Stage stage = (Stage) lblItemName.getScene().getWindow();
+            stage.setTitle("AuctionHub - Biểu đồ giá");
             stage.setScene(scene);
             stage.show();
-
         } catch (Exception e) {
-            AlertUtil.showError("View Bid Chart", "Failed to open bid chart: " + e.getMessage());
+            AlertUtil.showError("Biểu đồ giá", "Không thể mở biểu đồ: " + e.getMessage());
+        }
+    }
+
+    private double parseMoney(String raw) {
+        String normalized = raw
+                .replace("VND", "")
+                .replace("vnđ", "")
+                .replace("VNĐ", "")
+                .replace("₫", "")
+                .replace(".", "")
+                .replace(",", "")
+                .trim();
+
+        return Double.parseDouble(normalized);
+    }
+
+    private String formatCurrency(double value) {
+        return currencyFormat.format(value) + " VND";
+    }
+
+    private String formatTime(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "-";
+        }
+
+        try {
+            return LocalDateTime.parse(raw).format(outputTimeFormatter);
+        } catch (Exception e) {
+            return raw.replace("T", " ");
+        }
+    }
+
+    private String safe(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value;
+    }
+    private void handleBackToLogin() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/login.fxml"));
+            loader.setCharset(java.nio.charset.StandardCharsets.UTF_8);
+
+            Parent root = loader.load();
+
+            Scene scene = new Scene(root, 1200, 700);
+
+            var css = getClass().getResource("/css/style.css");
+            if (css != null) {
+                scene.getStylesheets().add(css.toExternalForm());
+            }
+
+            Stage stage = (Stage) lblItemName.getScene().getWindow();
+            stage.setTitle("AuctionHub - Đăng nhập");
+            stage.setScene(scene);
+            stage.show();
+        } catch (Exception e) {
+            AlertUtil.showError("Điều hướng thất bại", e.getMessage());
         }
     }
 }

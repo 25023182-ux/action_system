@@ -9,13 +9,13 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.stage.Stage;
 import model.AuctionModel;
 import service.ApiClient;
+import util.AlertUtil;
 
 import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
@@ -49,6 +49,7 @@ public class BidHistoryController {
     private AuctionModel auction;
     private String currentUserId;
     private boolean myBidHistoryMode = false;
+    private boolean fromAuctionDetail = false;
 
     @FXML
     public void initialize() {
@@ -68,6 +69,7 @@ public class BidHistoryController {
         this.auction = auction;
         this.currentUserId = null;
         this.myBidHistoryMode = false;
+        this.fromAuctionDetail = true;
 
         if (auction == null) {
             renderEmptyAuction();
@@ -86,6 +88,7 @@ public class BidHistoryController {
         this.currentUserId = userId;
         this.auction = null;
         this.myBidHistoryMode = true;
+        this.fromAuctionDetail = false;
 
         hideAuctionSummary();
 
@@ -96,6 +99,22 @@ public class BidHistoryController {
         totalBidLabel.setText("0");
 
         loadBidHistory();
+    }
+    public void setGuestHistory() {
+        this.currentUserId = null;
+        this.auction = null;
+        this.myBidHistoryMode = true;
+        this.fromAuctionDetail = false;
+
+        hideAuctionSummary();
+
+        rows.clear();
+
+        subtitleLabel.setText("Lịch sử đặt giá của tôi");
+        statusLabel.setText("Chưa đăng nhập");
+        itemNameLabel.setText("Lịch sử đặt giá của tôi");
+        currentPriceLabel.setText(formatCurrency(0));
+        totalBidLabel.setText("0");
     }
 
     private void renderEmptyAuction() {
@@ -115,7 +134,38 @@ public class BidHistoryController {
 
     @FXML
     private void handleBack() {
+        if (fromAuctionDetail && auction != null) {
+            navigateToAuctionDetail();
+            return;
+        }
+
         navigateToHome();
+    }
+
+    private void navigateToAuctionDetail() {
+        try {
+            if (auction == null || auction.getId() == null || auction.getId().isBlank()) {
+                showError("Dữ liệu phiên không hợp lệ", "Không thể quay lại chi tiết phiên đấu giá.");
+                navigateToHome();
+                return;
+            }
+
+            FXMLLoader loader = createLoader("/fxml/auction-detail.fxml");
+            Parent root = loader.load();
+
+            AuctionDetailController controller = loader.getController();
+            controller.setAuction(auction);
+
+            Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
+            addStylesheet(scene);
+
+            Stage stage = (Stage) bidTable.getScene().getWindow();
+            stage.setTitle("AuctionHub - Chi tiết phiên đấu giá");
+            stage.setScene(scene);
+            stage.show();
+        } catch (Exception e) {
+            showError("Không thể quay lại phiên đấu giá", readableError(e));
+        }
     }
 
     private void navigateToHome() {
@@ -154,7 +204,6 @@ public class BidHistoryController {
             summaryNode.setVisible(false);
             summaryNode.setManaged(false);
         } catch (Exception ignored) {
-            // Nếu layout FXML đổi thì bỏ qua để màn lịch sử vẫn mở được.
         }
     }
 
@@ -373,17 +422,14 @@ public class BidHistoryController {
     }
 
     private void showError(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setHeaderText(title);
-        alert.setContentText(message == null || message.isBlank() ? "Có lỗi xảy ra." : message);
-        alert.showAndWait();
+        AlertUtil.showError(
+                title,
+                message == null || message.isBlank() ? "Có lỗi xảy ra." : message
+        );
     }
 
     private void showInfo(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setHeaderText(title);
-        alert.setContentText(message == null || message.isBlank() ? "Có lỗi xảy ra." : message);
-        alert.showAndWait();
+        AlertUtil.showInfo(title, message);
     }
 
     public record BidHistoryRow(

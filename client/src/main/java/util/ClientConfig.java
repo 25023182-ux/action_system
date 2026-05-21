@@ -8,12 +8,18 @@ import java.nio.file.Paths;
 import java.util.Properties;
 
 /**
- * Utility Ä‘á»ƒ Ä‘á»c config cho client exe.
- * Thá»© tá»± Æ°u tiÃªn: system property > env > client-config.properties (multiple locations) > bundled config > default.
+ * Utility đọc config cho client.
  *
- * TÃ¬m client-config.properties á»Ÿ:
+ * Thứ tự ưu tiên:
+ * 1. System property
+ * 2. Environment variable
+ * 3. client-config.properties
+ * 4. bundled config
+ * 5. default
+ *
+ * Tìm client-config.properties ở:
  * 1. current working directory
- * 2. user.dir (system property java.user.dir)
+ * 2. user.dir
  * 3. classpath resources
  */
 public class ClientConfig {
@@ -31,13 +37,13 @@ public class ClientConfig {
             return value;
         }
 
-        // 3. client-config.properties cáº¡nh exe/current working directory
+        // 3. client-config.properties cạnh file exe
         value = loadFromConfigFile(key, Paths.get("client-config.properties"));
         if (value != null) {
             return value;
         }
 
-        // 4. client-config.properties á»Ÿ user.dir
+        // 4. client-config.properties ở user.dir
         String userDir = System.getProperty("user.dir");
         if (userDir != null && !userDir.isBlank()) {
             value = loadFromConfigFile(key, Paths.get(userDir, "client-config.properties"));

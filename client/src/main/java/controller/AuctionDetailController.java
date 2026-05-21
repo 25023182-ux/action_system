@@ -9,7 +9,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -20,15 +19,17 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import model.AuctionModel;
+import model.UserModel;
 import service.ApiClient;
 import service.ClientAuctionService;
 import service.RealtimeClient;
+import util.AlertUtil;
 import util.LocalImageStore;
 
+import java.io.File;
+import java.io.FileInputStream;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -42,7 +43,7 @@ public class AuctionDetailController {
 
     private static final int WINDOW_WIDTH = 1200;
     private static final int WINDOW_HEIGHT = 760;
-    private static final int AUTO_REFRESH_MILLIS = 500;
+    private static final int AUTO_REFRESH_MILLIS = 30000;
     private static final String STYLE_CSS = "/css/style.css";
 
     @FXML private Label statusLabel;
@@ -115,10 +116,6 @@ public class AuctionDetailController {
         startAutoRefresh();
         maybeShowWinnerPopup();
     }
-
-    // =========================
-    // LOAD DỮ LIỆU
-    // =========================
 
     private void refreshAuctionFromServer() {
         if (!hasAuctionId()) {
@@ -225,10 +222,6 @@ public class AuctionDetailController {
         return 0;
     }
 
-    // =========================
-    // RENDER UI
-    // =========================
-
     private void renderAuction() {
         if (auction == null) {
             clearAuctionView();
@@ -236,21 +229,23 @@ public class AuctionDetailController {
         }
 
         String itemName = safe(auction.getItemName(), "Phiên đấu giá");
-        String itemType = safe(auction.getItemType(), "");        String status = getEffectiveStatus();
+        String itemType = safe(auction.getItemType(), "");
+        String status = getEffectiveStatus();
 
         itemNameLabel.setText(itemName);
+
         if (itemTypeLabel != null) {
             itemTypeLabel.setText("");
             itemTypeLabel.setVisible(false);
             itemTypeLabel.setManaged(false);
-        }        itemIconLabel.setText(pickIcon(itemName, itemType));
+        }
 
+        itemIconLabel.setText(pickIcon(itemName, itemType));
         descriptionLabel.setText(safe(auction.getDescription(), "Chưa có mô tả chi tiết cho sản phẩm này."));
         auctionIdLabel.setText(safe(auction.getId(), "-"));
         sellerLabel.setText(safe(auction.getSellerId(), "-"));
         startTimeLabel.setText(formatTime(auction.getStartTime()));
         endTimeLabel.setText(formatTime(auction.getEndTime()));
-
         statusLabel.setText(displayStatus(status, auction.getStartTime()));
         currentPriceLabel.setText(formatCurrency(auction.getCurrentPrice()));
 
@@ -270,7 +265,7 @@ public class AuctionDetailController {
     private void renderWinner(String status) {
         String winner = getWinnerText();
 
-        if (isPaid(status) || isFinished(status)) {
+        if (isCompleted(status) || isPaid(status) || isFinished(status)) {
             winnerLabel.setText(winner.isBlank() ? "Chưa có người thắng" : "Người thắng: " + winner);
             return;
         }
@@ -291,11 +286,27 @@ public class AuctionDetailController {
         paymentButton.setVisible(true);
         paymentButton.setManaged(true);
 
+        if (isCompleted(status)) {
+            setPaymentVisible(true);
+            paymentNoticeLabel.setText("Giao dịch đã hoàn tất. Người bán đã nhận tiền.");
+            paymentButton.setText("Đã hoàn tất");
+            paymentButton.setDisable(true);
+            return;
+        }
+
         if (isPaid(status)) {
             setPaymentVisible(true);
-            paymentNoticeLabel.setText("Phiên đấu giá đã được thanh toán.");
-            paymentButton.setText("Đã thanh toán");
-            paymentButton.setDisable(true);
+
+            if (isCurrentUserWinner()) {
+                paymentNoticeLabel.setText("Bạn đã thanh toán. Nếu đã nhận hàng, hãy xác nhận để hoàn tất giao dịch.");
+                paymentButton.setText("Tôi đã nhận hàng");
+                paymentButton.setDisable(false);
+                return;
+            }
+
+            paymentNoticeLabel.setText("Phiên đấu giá đã được thanh toán. Đang chờ người mua xác nhận nhận hàng.");
+            paymentButton.setVisible(false);
+            paymentButton.setManaged(false);
             return;
         }
 
@@ -326,14 +337,10 @@ public class AuctionDetailController {
         paymentButton.setManaged(false);
     }
 
-    // =========================
-    // ẢNH SẢN PHẨM
-    // =========================
-
     private void renderAuctionImage(String itemName, String itemType) {
         Image image = loadAuctionImage(itemName, itemType);
 
-        if (image == null || image.isError()) {
+        if (!isUsableImage(image)) {
             renderPlaceholderImage();
             return;
         }
@@ -379,7 +386,7 @@ public class AuctionDetailController {
         for (String candidate : candidates) {
             Image image = tryLoadImage(candidate);
 
-            if (image != null && !image.isError()) {
+            if (isUsableImage(image)) {
                 return image;
             }
         }
@@ -401,16 +408,25 @@ public class AuctionDetailController {
         String path = rawPath.trim();
 
         try {
-            if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("file:/")) {
-                Image image = new Image(path, false);
-                return image.isError() ? null : image;
+            if (path.toLowerCase(Locale.ROOT).endsWith(".webp")) {
+                System.err.println("[DETAIL IMAGE] JavaFX không hỗ trợ ổn định WEBP: " + path);
+                return null;
             }
 
-            Path localPath = Path.of(path);
+            if (path.startsWith("file:/")) {
+                File file = new File(java.net.URI.create(path));
+                return loadImageFromFile(file);
+            }
 
-            if (Files.exists(localPath)) {
-                Image image = new Image(localPath.toUri().toString(), false);
-                return image.isError() ? null : image;
+            if (path.startsWith("http://") || path.startsWith("https://")) {
+                Image image = new Image(path, false);
+                return isUsableImage(image) ? image : null;
+            }
+
+            File localFile = new File(path);
+
+            if (localFile.exists()) {
+                return loadImageFromFile(localFile);
             }
 
             String resourcePath = path.startsWith("/") ? path : "/" + path;
@@ -418,12 +434,55 @@ public class AuctionDetailController {
 
             if (resource != null) {
                 Image image = new Image(resource.toExternalForm(), false);
-                return image.isError() ? null : image;
+                return isUsableImage(image) ? image : null;
             }
-        } catch (Exception ignored) {
+
+            System.err.println("[DETAIL IMAGE] Không tìm thấy ảnh: " + path);
+        } catch (Exception e) {
+            System.err.println("[DETAIL IMAGE ERROR] Không load được ảnh: " + path);
+            e.printStackTrace();
         }
 
         return null;
+    }
+
+    private Image loadImageFromFile(File file) {
+        if (file == null) {
+            return null;
+        }
+
+        try {
+            if (!file.exists()) {
+                System.err.println("[DETAIL IMAGE] File không tồn tại: " + file.getAbsolutePath());
+                return null;
+            }
+
+            if (!file.isFile()) {
+                System.err.println("[DETAIL IMAGE] Không phải file: " + file.getAbsolutePath());
+                return null;
+            }
+
+            if (file.length() == 0) {
+                System.err.println("[DETAIL IMAGE] File ảnh rỗng: " + file.getAbsolutePath());
+                return null;
+            }
+
+            try (FileInputStream inputStream = new FileInputStream(file)) {
+                Image image = new Image(inputStream);
+                return isUsableImage(image) ? image : null;
+            }
+        } catch (Exception e) {
+            System.err.println("[DETAIL IMAGE ERROR] Lỗi đọc file ảnh.");
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    private boolean isUsableImage(Image image) {
+        return image != null
+                && !image.isError()
+                && image.getWidth() > 0
+                && image.getHeight() > 0;
     }
 
     private String pickDefaultImagePath(String itemName, String itemType) {
@@ -457,12 +516,17 @@ public class AuctionDetailController {
         return "/images/auctions/default.jpg";
     }
 
-    // =========================
-    // BID VÀ THANH TOÁN
-    // =========================
-
     @FXML
     private void handlePlaceBid() {
+        UserModel user = SessionContext.getCurrentUser();
+
+        if (user == null) {
+            if (AlertUtil.showLoginRequired()) {
+                navigateTo("/fxml/login.fxml", "Đăng nhập");
+            }
+            return;
+        }
+
         if (auction == null) {
             showError("Không thể đặt giá", "Chưa có thông tin phiên đấu giá.");
             return;
@@ -517,6 +581,15 @@ public class AuctionDetailController {
 
     @FXML
     private void handlePayAuction() {
+        UserModel user = SessionContext.getCurrentUser();
+
+        if (user == null) {
+            if (AlertUtil.showLoginRequired()) {
+                navigateTo("/fxml/login.fxml", "Đăng nhập");
+            }
+            return;
+        }
+
         if (!hasAuctionId()) {
             showError("Không thể thanh toán", "Chưa có thông tin phiên đấu giá.");
             return;
@@ -524,6 +597,13 @@ public class AuctionDetailController {
 
         refreshAuctionFromServer();
         renderAuction();
+
+        String status = getEffectiveStatus();
+
+        if (isPaid(status)) {
+            handleConfirmReceived();
+            return;
+        }
 
         if (!isCurrentUserWinner()) {
             showError("Không thể thanh toán", "Chỉ người thắng phiên đấu giá mới có thể thanh toán.");
@@ -554,6 +634,44 @@ public class AuctionDetailController {
         }
     }
 
+    private void handleConfirmReceived() {
+        if (!hasAuctionId()) {
+            showError("Không thể xác nhận", "Chưa có thông tin phiên đấu giá.");
+            return;
+        }
+
+        if (!isCurrentUserWinner()) {
+            showError("Không thể xác nhận", "Chỉ người thắng phiên đấu giá mới có thể xác nhận đã nhận hàng.");
+            return;
+        }
+
+        String buyerId = getCurrentUserId();
+
+        if (buyerId == null || buyerId.isBlank()) {
+            showError("Không thể xác nhận", "Không xác định được tài khoản hiện tại. Vui lòng đăng nhập lại.");
+            return;
+        }
+
+        try {
+            paymentButton.setDisable(true);
+
+            AuctionModel updated = auctionService.confirmReceived(auction.getId(), buyerId);
+
+            if (updated != null) {
+                auction = updated;
+            } else {
+                refreshAuctionFromServer();
+            }
+
+            renderAuction();
+            AlertUtil.showSuccess("Xác nhận nhận hàng thành công. Giao dịch đã hoàn tất.");
+        } catch (Exception e) {
+            showError("Xác nhận thất bại", readableError(e));
+            refreshAuctionFromServer();
+            renderAuction();
+        }
+    }
+
     private double readBidAmount() {
         String raw = bidAmountField.getText() == null ? "" : bidAmountField.getText().trim();
 
@@ -577,10 +695,6 @@ public class AuctionDetailController {
         apiClient.post("/bids", mapper.writeValueAsString(payload));
     }
 
-    // =========================
-    // POPUP KẾT QUẢ
-    // =========================
-
     private void maybeShowWinnerPopup() {
         if (auction == null || winnerPopupShown) {
             return;
@@ -588,7 +702,7 @@ public class AuctionDetailController {
 
         String status = getEffectiveStatus();
 
-        if (isPaid(status)) {
+        if (isCompleted(status) || isPaid(status)) {
             hideWinnerPopup();
             return;
         }
@@ -657,10 +771,6 @@ public class AuctionDetailController {
         hidePaymentSuccessPopup();
     }
 
-    // =========================
-    // REALTIME
-    // =========================
-
     private void connectRealtime() {
         if (!hasAuctionId()) {
             return;
@@ -702,10 +812,6 @@ public class AuctionDetailController {
             realtimeStatusLabel.setText(text);
         }
     }
-
-    // =========================
-    // CHUYỂN MÀN
-    // =========================
 
     @FXML
     private void handleBack() {
@@ -757,6 +863,28 @@ public class AuctionDetailController {
         }
     }
 
+    @FXML
+    private void handleOpenBiddingScreen() {
+        if (auction == null) {
+            showError("Không thể mở đấu giá nâng cao", "Chưa có thông tin phiên đấu giá.");
+            return;
+        }
+
+        try {
+            stopAutoRefresh();
+
+            FXMLLoader loader = createLoader("/fxml/bidding.fxml");
+            Parent root = loader.load();
+
+            ClientBidController controller = loader.getController();
+            controller.setAuction(auction);
+
+            applyScene(root, "Đấu giá nâng cao");
+        } catch (Exception e) {
+            showError("Không thể mở đấu giá nâng cao", readableError(e));
+        }
+    }
+
     private void navigateTo(String fxmlPath, String title) {
         try {
             Parent root = loadFXML(fxmlPath);
@@ -795,16 +923,16 @@ public class AuctionDetailController {
         }
     }
 
-    // =========================
-    // TRẠNG THÁI VÀ USER
-    // =========================
-
     private boolean hasAuctionId() {
         return auction != null && auction.getId() != null && !auction.getId().isBlank();
     }
 
     private String getEffectiveStatus() {
         String serverStatus = safe(auction == null ? "" : auction.getStatus(), "");
+
+        if (isCompleted(serverStatus)) {
+            return "COMPLETED";
+        }
 
         if (isPaid(serverStatus)) {
             return "PAID";
@@ -831,11 +959,16 @@ public class AuctionDetailController {
     }
 
     private boolean isFinished(String status) {
-        return "FINISHED".equalsIgnoreCase(status) || "ENDED".equalsIgnoreCase(status);
+        return "FINISHED".equalsIgnoreCase(status)
+                || "ENDED".equalsIgnoreCase(status);
     }
 
     private boolean isPaid(String status) {
         return "PAID".equalsIgnoreCase(status);
+    }
+
+    private boolean isCompleted(String status) {
+        return "COMPLETED".equalsIgnoreCase(status);
     }
 
     private boolean isCurrentUserWinner() {
@@ -887,10 +1020,6 @@ public class AuctionDetailController {
         Object username = callGetter(user, "getUsername");
         return username == null ? "" : String.valueOf(username);
     }
-
-    // =========================
-    // TIỆN ÍCH
-    // =========================
 
     private void setPaymentVisible(boolean visible) {
         if (paymentBox != null) {
@@ -952,6 +1081,7 @@ public class AuctionDetailController {
             case "RUNNING" -> "Đang diễn ra";
             case "FINISHED", "ENDED" -> "Đã kết thúc";
             case "PAID" -> "Đã thanh toán";
+            case "COMPLETED" -> "Hoàn tất giao dịch";
             case "CANCELED", "CANCELLED" -> "Đã hủy";
             default -> status;
         };
@@ -1013,7 +1143,11 @@ public class AuctionDetailController {
     }
 
     private boolean sameText(String a, String b) {
-        return a != null && b != null && !a.isBlank() && !b.isBlank() && a.equalsIgnoreCase(b);
+        return a != null
+                && b != null
+                && !a.isBlank()
+                && !b.isBlank()
+                && a.equalsIgnoreCase(b);
     }
 
     private String safe(String value, String fallback) {
@@ -1041,9 +1175,11 @@ public class AuctionDetailController {
     }
 
     private void showError(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setHeaderText(title);
-        alert.setContentText(message == null || message.isBlank() ? "Có lỗi xảy ra." : message);
-        alert.showAndWait();
+        AlertUtil.showError(
+                title,
+                message == null || message.isBlank()
+                        ? "Có lỗi xảy ra."
+                        : message
+        );
     }
 }

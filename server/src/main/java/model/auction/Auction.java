@@ -5,9 +5,7 @@ import enums.AuctionStatus;
 
 import java.time.LocalDateTime;
 
-/**
- * Entity phiÃªn Ä‘áº¥u giÃ¡.
- */
+
 public class Auction extends Entity {
 
     private final String itemId;
@@ -30,24 +28,29 @@ public class Auction extends Entity {
         // Initialize status based on timing (not hardcoded OPEN)
         this.status          = computeInitialStatus(startTime, endTime);
     }
-
     /**
-     * Compute initial status based on start/end times.
-     * OPEN: now < startTime (chá» báº¯t Ä‘áº§u)
-     * RUNNING: startTime <= now < endTime (Ä‘ang diá»…n ra)
-     * FINISHED: now >= endTime (quÃ¡ giá», sáº½ Ä‘Æ°á»£c close)
-     * Note: FINISHED khÃ´ng lÆ°u trá»±c tiáº¿p; server sáº½ close async
+     * Tính trạng thái ban đầu khi tạo phiên.
+     *
+     * Nếu chưa tới giờ bắt đầu thì OPEN.
+     * Nếu đang trong thời gian đấu giá thì RUNNING.
+     *
+     * Các trạng thái như FINISHED, COMPLETED, PAID, CANCELED
+     * sẽ được xử lý ở các bước sau.
      */
     private static AuctionStatus computeInitialStatus(LocalDateTime startTime, LocalDateTime endTime) {
         LocalDateTime now = LocalDateTime.now();
+
         if (now.isAfter(endTime)) {
-            throw new IllegalArgumentException("KhÃ´ng thá»ƒ táº¡o phiÃªn Ä‘áº¥u giÃ¡ Ä‘Ã£ káº¿t thÃºc (End time is in the past).");
+            throw new IllegalArgumentException(
+                    "Không thể tạo phiên đấu giá đã kết thúc."
+            );
         }
+
         if (now.isBefore(startTime)) {
             return AuctionStatus.OPEN;
-        } else {
-            return AuctionStatus.RUNNING;
         }
+
+        return AuctionStatus.RUNNING;
     }
 
     public Auction(String id, String itemId, String sellerId, double currentPrice,

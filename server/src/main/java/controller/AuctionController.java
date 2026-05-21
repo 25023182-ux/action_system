@@ -54,6 +54,11 @@ public class AuctionController implements HttpHandler {
 
             } else if ("POST".equalsIgnoreCase(method) && path.endsWith("/pay")) {
                 handlePay(exchange, path);
+            } else if ("POST".equalsIgnoreCase(method) && path.endsWith("/confirm-received")) {
+                handleConfirmReceived(exchange, path);
+
+            } else if ("PUT".equalsIgnoreCase(method)) {
+                handleUpdate(exchange, path);
 
             } else if ("DELETE".equalsIgnoreCase(method)) {
                 handleDelete(exchange, path);
@@ -224,6 +229,87 @@ public class AuctionController implements HttpHandler {
                 "auction", result
         ));
     }
+
+    @SuppressWarnings("unchecked")
+    private void handleConfirmReceived(HttpExchange exchange, String path) throws Exception {
+        String cleanPath = path.endsWith("/")
+                ? path.substring(0, path.length() - 1)
+                : path;
+
+        String withoutConfirm = cleanPath.substring(0, cleanPath.lastIndexOf("/confirm-received"));
+        String auctionId = withoutConfirm.substring(withoutConfirm.lastIndexOf('/') + 1);
+
+        if (auctionId.isBlank()) {
+            sendJson(exchange, 400, Map.of("error", "Missing auction id."));
+            return;
+        }
+
+        String body = readBody(exchange);
+        Map<String, Object> req = body == null || body.isBlank()
+                ? Map.of()
+                : JsonUtil.fromJson(body, Map.class);
+
+        String buyerId = getString(req, "buyerId");
+
+        if (buyerId == null || buyerId.isBlank()) {
+            buyerId = getString(req, "userId");
+        }
+
+        if (buyerId == null || buyerId.isBlank()) {
+            buyerId = getString(req, "bidderId");
+        }
+
+        if (buyerId == null || buyerId.isBlank()) {
+            throw new IllegalArgumentException("Missing buyerId.");
+        }
+
+        Object result = auctionService.confirmReceived(auctionId, buyerId);
+
+        sendJson(exchange, 200, Map.of(
+                "message", "Confirm received successful.",
+                "auction", result
+        ));
+    }
+    @SuppressWarnings("unchecked")
+    private void handleUpdate(HttpExchange exchange, String path) throws Exception {
+        String auctionId = path.substring(path.lastIndexOf('/') + 1);
+
+        if (auctionId.isBlank() || "auctions".equals(auctionId)) {
+            sendJson(exchange, 400, Map.of("error", "Missing auction id."));
+            return;
+        }
+
+        String body = readBody(exchange);
+        Map<String, Object> req = JsonUtil.fromJson(body, Map.class);
+
+        String itemName = getString(req, "itemName");
+        String description = getString(req, "description");
+        String imageUrl = getString(req, "imageUrl");
+        String itemTypeRaw = getString(req, "itemType");
+
+        double startPrice = getDouble(
+                req,
+                "startPrice",
+                getDouble(req, "startingPrice", 0)
+        );
+
+        LocalDateTime startTime = TimeUtil.parse(getString(req, "startTime"));
+        LocalDateTime endTime = TimeUtil.parse(getString(req, "endTime"));
+
+        Object updated = auctionService.updateAuction(
+                auctionId,
+                itemName,
+                description,
+                startPrice,
+                startTime,
+                endTime,
+                imageUrl,
+                itemTypeRaw
+        );
+
+        sendJson(exchange, 200, updated);
+    }
+
 
     private void handleDelete(HttpExchange exchange, String path) throws Exception {
         String auctionId = path.substring(path.lastIndexOf('/') + 1);

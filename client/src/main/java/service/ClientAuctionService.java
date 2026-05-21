@@ -80,14 +80,22 @@ public class ClientAuctionService {
                               String description,
                               double startPrice,
                               LocalDateTime start,
-                              LocalDateTime end) throws Exception {
-        Map<String, Object> bodyMap = Map.of(
-                "itemName", itemName,
-                "description", description,
-                "startPrice", startPrice,
-                "startTime", start.toString(),
-                "endTime", end.toString()
-        );
+                              LocalDateTime end,
+                              String imageUrl,
+                              String itemType) throws Exception {
+        Map<String, Object> bodyMap = new LinkedHashMap<>();
+        bodyMap.put("itemName", itemName);
+        bodyMap.put("description", description);
+        bodyMap.put("startPrice", startPrice);
+        bodyMap.put("itemType", itemType);
+        bodyMap.put("startingPrice", startPrice);
+        bodyMap.put("startTime", start.toString());
+        bodyMap.put("endTime", end.toString());
+
+        if (imageUrl != null && !imageUrl.isBlank()) {
+            bodyMap.put("imageUrl", imageUrl);
+            bodyMap.put("image_url", imageUrl);
+        }
 
         api.put("/auctions/" + id, mapper.writeValueAsString(bodyMap));
     }
@@ -108,5 +116,32 @@ public class ClientAuctionService {
         }
 
         return ClientJsonUtil.fromJson(response, AuctionModel.class);
+    }
+    public AuctionModel confirmReceived(
+            String auctionId,
+            String buyerId
+    ) throws Exception {
+
+        Map<String, Object> bodyMap = new LinkedHashMap<>();
+        bodyMap.put("buyerId", buyerId);
+
+        String response = api.post(
+                "/auctions/" + auctionId + "/confirm-received",
+                mapper.writeValueAsString(bodyMap)
+        );
+
+        var root = mapper.readTree(response);
+
+        if (root.has("auction")) {
+            return ClientJsonUtil.fromJson(
+                    root.get("auction").toString(),
+                    AuctionModel.class
+            );
+        }
+
+        return ClientJsonUtil.fromJson(
+                response,
+                AuctionModel.class
+        );
     }
 }

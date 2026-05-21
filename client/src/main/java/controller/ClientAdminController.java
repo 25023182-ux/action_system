@@ -13,13 +13,13 @@ import util.AlertUtil;
 
 public class ClientAdminController {
 
-    // â”€â”€ Users tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Users tab
     @FXML private TableView<UserModel>            usersTable;
     @FXML private TableColumn<UserModel, String>  colUsername;
     @FXML private TableColumn<UserModel, String>  colEmail;
     @FXML private TableColumn<UserModel, String>  colRole;
 
-    // â”€â”€ Auctions tab â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // Auctions tab
     @FXML private TableView<AuctionModel>           auctionsTable;
     @FXML private TableColumn<AuctionModel, String> colItem;
     @FXML private TableColumn<AuctionModel, String> colStatus;

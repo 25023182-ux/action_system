@@ -10,12 +10,12 @@ import javafx.scene.Scene;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
 import model.AuctionModel;
 import service.ApiClient;
+import util.AlertUtil;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -357,9 +357,6 @@ public class BidChartController {
     }
 
     private void showError(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setHeaderText(title);
-        alert.setContentText(message == null || message.isBlank() ? "Có lỗi xảy ra." : message);
-        alert.showAndWait();
+        AlertUtil.showError(title, message == null || message.isBlank() ? "Có lỗi xảy ra." : message);
     }
 }

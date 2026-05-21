@@ -128,6 +128,22 @@ public class ItemRepository {
             statement.executeUpdate();
         }
     }
+    public void updateItemType(String itemId, ItemType itemType) throws SQLException {
+        String sql = """
+            UPDATE items
+            SET item_type = ?
+            WHERE id = ?
+            """;
+
+        try (Connection connection = conn();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, itemType.name());
+            statement.setString(2, itemId);
+
+            statement.executeUpdate();
+        }
+    }
 
     public void delete(String id) throws SQLException {
         String sql = "DELETE FROM items WHERE id = ?";

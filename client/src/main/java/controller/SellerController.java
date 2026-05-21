@@ -35,6 +35,8 @@ public class SellerController {
     private static final int WINDOW_WIDTH = 1200;
     private static final int WINDOW_HEIGHT = 760;
     private static final String STYLE_CSS = "/css/style.css";
+    private AuctionModel currentEditingAuction;
+    private boolean editMode = false;
 
     @FXML private Label totalItemsLabel;
     @FXML private Label runningAuctionsLabel;
@@ -86,8 +88,7 @@ public class SellerController {
                             "Image Files",
                             "*.png",
                             "*.jpg",
-                            "*.jpeg",
-                            "*.webp"
+                            "*.jpeg"
                     )
             );
 
@@ -95,6 +96,19 @@ public class SellerController {
 
             if (selected == null) {
                 return;
+            }
+
+            if (!selected.exists() || !selected.isFile()) {
+                throw new IllegalStateException("File ảnh không tồn tại.");
+            }
+
+            if (selected.length() == 0) {
+                throw new IllegalStateException("File ảnh đang rỗng, vui lòng chọn ảnh khác.");
+            }
+
+            String lowerName = selected.getName().toLowerCase(Locale.ROOT);
+            if (!(lowerName.endsWith(".png") || lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg"))) {
+                throw new IllegalStateException("Chỉ hỗ trợ ảnh PNG, JPG hoặc JPEG.");
             }
 
             Path uploadDir = Path.of("uploads", "auctions");
@@ -107,8 +121,11 @@ public class SellerController {
             Path target = uploadDir.resolve(safeFileName);
             Files.copy(selected.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
 
-            imageUrlField.setText(target.toAbsolutePath().toUri().toString());
-        } catch (Exception e) {
+            if (!Files.exists(target) || Files.size(target) == 0) {
+                throw new IllegalStateException("Ảnh upload bị lỗi hoặc rỗng.");
+            }
+
+            imageUrlField.setText("uploads/auctions/" + target.getFileName().toString());        } catch (Exception e) {
             AlertUtil.showError("Lỗi chọn ảnh", readableError(e));
         }
     }
@@ -117,28 +134,67 @@ public class SellerController {
     private void handleCreateAuction() {
         try {
             AuctionForm form = readAndValidateForm();
-            String sellerId = getCurrentSellerId();
 
-            clientAuctionService.createAuction(
-                    form.itemName(),
-                    form.description(),
-                    form.startPrice(),
-                    form.itemType(),
-                    form.startTime(),
-                    form.endTime(),
-                    sellerId,
-                    form.imageUrl()
-            );
+            if (editMode && currentEditingAuction != null) {
 
-            if (form.imageUrl() != null && !form.imageUrl().isBlank()) {
-                LocalImageStore.saveImageForItem(form.itemName(), form.imageUrl());
+                clientAuctionService.updateAuction(
+                        currentEditingAuction.getId(),
+                        form.itemName(),
+                        form.description(),
+                        form.startPrice(),
+                        form.startTime(),
+                        form.endTime(),
+                        form.imageUrl(),
+                        form.itemType()
+                );
+
+                if (form.imageUrl() != null && !form.imageUrl().isBlank()) {
+                    LocalImageStore.saveImageForItem(
+                            form.itemName(),
+                            form.imageUrl()
+                    );
+                }
+
+                AlertUtil.showSuccess("Cập nhật phiên đấu giá thành công.");
+
+                editMode = false;
+                currentEditingAuction = null;
+
+                itemTypeBox.setDisable(false);
+
+            } else {
+
+                String sellerId = getCurrentSellerId();
+
+                clientAuctionService.createAuction(
+                        form.itemName(),
+                        form.description(),
+                        form.startPrice(),
+                        form.itemType(),
+                        form.startTime(),
+                        form.endTime(),
+                        sellerId,
+                        form.imageUrl()
+                );
+
+                if (form.imageUrl() != null && !form.imageUrl().isBlank()) {
+                    LocalImageStore.saveImageForItem(
+                            form.itemName(),
+                            form.imageUrl()
+                    );
+                }
+
+                AlertUtil.showSuccess("Tạo phiên đấu giá thành công.");
             }
 
-            AlertUtil.showSuccess("Tạo phiên đấu giá thành công.");
             clearForm();
             loadMyAuctions();
+
         } catch (Exception e) {
-            AlertUtil.showError("Tạo phiên đấu giá thất bại", readableError(e));
+            AlertUtil.showError(
+                    "Thao tác thất bại",
+                    readableError(e)
+            );
         }
     }
 
@@ -158,6 +214,43 @@ public class SellerController {
         } catch (Exception e) {
             AlertUtil.showError("Xóa phiên thất bại", readableError(e));
         }
+    }
+    @FXML
+    private void handleEditAuction() {
+        AuctionModel selected = sellerAuctionTable.getSelectionModel().getSelectedItem();
+
+        if (selected == null) {
+            AlertUtil.showWarning("Vui lòng chọn một phiên đấu giá trước.");
+            return;
+        }
+
+        if (!"OPEN".equalsIgnoreCase(selected.getStatus())) {
+            AlertUtil.showWarning("Chỉ được sửa phiên đấu giá khi phiên chưa bắt đầu.");
+            return;
+        }
+
+        currentEditingAuction = selected;
+        editMode = true;
+
+        itemNameField.setText(selected.getItemName());
+        descriptionArea.setText(selected.getDescription());
+        startPriceField.setText(String.valueOf(selected.getStartPrice()));
+        startTimeField.setText(selected.getStartTime());
+        endTimeField.setText(selected.getEndTime());
+        imageUrlField.setText(selected.getImageUrl());
+
+        String type = selected.getItemType();
+
+        if (type == null || type.isBlank()) {
+            type = "ELECTRONICS";
+        }
+
+        itemTypeBox.setValue(type);
+        itemTypeBox.setDisable(false);
+        AlertUtil.showInfo(
+                "Chế độ chỉnh sửa",
+                "Bạn đang chỉnh sửa phiên: " + selected.getItemName()
+        );
     }
 
     @FXML
@@ -203,6 +296,13 @@ public class SellerController {
     private AuctionForm readAndValidateForm() {
         String itemName = text(itemNameField);
         String itemType = itemTypeBox.getValue();
+
+        if ((itemType == null || itemType.isBlank())
+                && editMode
+                && currentEditingAuction != null) {
+
+            itemType = currentEditingAuction.getItemType();
+        }
         String description = descriptionArea.getText() == null ? "" : descriptionArea.getText().trim();
         String imageUrl = text(imageUrlField);
 
@@ -280,6 +380,7 @@ public class SellerController {
         endedAuctionsLabel.setText(String.valueOf(ended));
         revenueLabel.setText(formatCurrency(revenue));
     }
+
     private String displaySellerStatus(AuctionModel auction) {
         if (auction == null || auction.getStatus() == null) {
             return "Không xác định";
@@ -338,7 +439,13 @@ public class SellerController {
         descriptionArea.clear();
         startPriceField.clear();
         imageUrlField.clear();
+
+        itemTypeBox.setDisable(false);
         itemTypeBox.setValue("ELECTRONICS");
+
+        editMode = false;
+        currentEditingAuction = null;
+
         fillDefaultTimes();
     }
 

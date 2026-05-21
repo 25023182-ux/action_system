@@ -2,9 +2,7 @@ package model.item;
 
 import enums.ItemType;
 
-/**
- * PhÆ°Æ¡ng tiá»‡n giao thÃ´ng.
- */
+
 public class Vehicle extends Item {
 
     private String make;

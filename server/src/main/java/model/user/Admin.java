@@ -4,7 +4,7 @@ import enums.Role;
 
 import java.util.Collection;
 
-/** Quáº£n trá»‹ viÃªn há»‡ thá»‘ng. */
+/** Quản trị viên hệ thống. */
 public class Admin extends User {
 
     public Admin(String username, String passwordHash, String email) {

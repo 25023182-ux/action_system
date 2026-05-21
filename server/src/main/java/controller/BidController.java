@@ -313,7 +313,7 @@ public class BidController implements HttpHandler {
 
     private String readableError(Throwable e) {
         if (e == null) {
-            return "CÃ³ lá»—i xáº£y ra.";
+            return "Có lỗi xảy ra.";
         }
 
         Throwable current = e;
@@ -326,7 +326,7 @@ public class BidController implements HttpHandler {
             current = current.getCause();
         }
 
-        return "CÃ³ lá»—i xáº£y ra.";
+        return "Có lỗi xảy ra.";
     }
 
     private void sendResponse(HttpExchange exchange, int status, String body) throws IOException {

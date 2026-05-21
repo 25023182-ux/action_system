@@ -4,7 +4,7 @@ import enums.Role;
 
 import java.util.Collection;
 
-/** NgÆ°á»i Ä‘Äƒng vÃ  quáº£n lÃ½ sáº£n pháº©m Ä‘áº¥u giÃ¡. */
+/** Người đăng và quản lý sản phẩm đấu giá. */
 public class Seller extends User {
 
     private String storeName;
