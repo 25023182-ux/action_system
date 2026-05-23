@@ -89,7 +89,7 @@ public class AutoBidController implements HttpHandler {
 
     private String readableError(Throwable e) {
         if (e == null) {
-            return "CÃ³ lá»—i xáº£y ra.";
+            return "CÃƒÂ³ lÃ¡Â»â€”i xÃ¡ÂºÂ£y ra.";
         }
         Throwable current = e;
         while (current != null) {
@@ -98,7 +98,7 @@ public class AutoBidController implements HttpHandler {
             }
             current = current.getCause();
         }
-        return "CÃ³ lá»—i xáº£y ra.";
+        return "CÃƒÂ³ lÃ¡Â»â€”i xÃ¡ÂºÂ£y ra.";
     }
 
     private void addCorsHeaders(HttpExchange exchange) {
@@ -107,3 +107,4 @@ public class AutoBidController implements HttpHandler {
         exchange.getResponseHeaders().add("Access-Control-Allow-Headers", "Content-Type, Authorization");
     }
 }
+

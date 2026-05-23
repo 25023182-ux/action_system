@@ -87,13 +87,13 @@ public class ApiClient {
         authToken = null;
     }
 
-    public List<UserModel> getAllUsers() throws Exception {
-        String response = get("/users");
+    public List<UserModel> getAllUsers(String adminId) throws Exception {
+        String response = get("/users?adminId=" + adminId);
         return ClientJsonUtil.fromJsonList(response, UserModel.class);
     }
 
-    public void deleteUser(String userId) throws Exception {
-        delete("/users/" + userId);
+    public void deleteUser(String userId, String adminId) throws Exception {
+        delete("/users/" + userId + "?adminId=" + adminId);
     }
 
     public String get(String path) throws Exception {

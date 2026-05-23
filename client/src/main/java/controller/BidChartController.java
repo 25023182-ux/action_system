@@ -16,6 +16,7 @@ import javafx.stage.Stage;
 import model.AuctionModel;
 import service.ApiClient;
 import util.AlertUtil;
+import util.WindowUtil;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -308,6 +309,7 @@ public class BidChartController {
 
         for (String field : fields) {
             JsonNode value = node.get(field);
+
             if (value != null && !value.isNull()) {
                 return value.asText();
             }
@@ -335,10 +337,12 @@ public class BidChartController {
         stage.setTitle("AuctionHub - " + title);
         stage.setScene(scene);
         stage.show();
+        WindowUtil.fitToScreen(stage);
     }
 
     private void addStylesheet(Scene scene) {
         var css = getClass().getResource(STYLE_CSS);
+
         if (css != null) {
             scene.getStylesheets().add(css.toExternalForm());
         }
@@ -357,6 +361,9 @@ public class BidChartController {
     }
 
     private void showError(String title, String message) {
-        AlertUtil.showError(title, message == null || message.isBlank() ? "Có lỗi xảy ra." : message);
+        AlertUtil.showError(
+                title,
+                message == null || message.isBlank() ? "Có lỗi xảy ra." : message
+        );
     }
 }

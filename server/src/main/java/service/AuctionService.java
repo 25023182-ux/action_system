@@ -17,6 +17,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import config.DatabaseConfig;
+import java.sql.Connection;
 
 /**
  * Service xử lý nghiệp vụ chính của phiên đấu giá.
@@ -112,6 +114,7 @@ public class AuctionService {
         return auction;
     }
     public AuctionDTO updateAuction(String auctionId,
+                                    String sellerId,
                                     String itemName,
                                     String description,
                                     double startPrice,
@@ -120,6 +123,8 @@ public class AuctionService {
                                     String imageUrl,
                                     String itemTypeRaw) throws SQLException {
         Auction auction = findAuctionOrThrow(auctionId);
+
+        validateSellerOwnership(auction, sellerId);
 
         if (auction.getStatus() != AuctionStatus.OPEN) {
             throw new IllegalStateException("Chỉ được sửa phiên đấu giá khi phiên chưa bắt đầu.");
@@ -144,6 +149,9 @@ public class AuctionService {
 
         itemRepo.update(item);
         itemRepo.updateItemType(item.getId(), newItemType);
+        // Vì auction còn OPEN nên current_price phải khớp với giá khởi điểm mới
+        auctionRepo.updateCurrentPrice(auctionId, startPrice);
+
         auctionRepo.updateAuctionTimes(auctionId, startTime, endTime);
 
         Auction updated = auctionRepo.findById(auctionId)
@@ -152,8 +160,10 @@ public class AuctionService {
         return toDTO(updated);
     }
 
-    public void deleteAuction(String auctionId) throws SQLException {
+    public void deleteAuction(String auctionId, String sellerId) throws SQLException {
         Auction auction = findAuctionOrThrow(auctionId);
+
+        validateSellerOwnership(auction, sellerId);
 
         if (auction.getStatus() == AuctionStatus.RUNNING) {
             throw new IllegalStateException("Không thể xóa phiên đang diễn ra.");
@@ -169,6 +179,15 @@ public class AuctionService {
     public List<AuctionDTO> getAllAuctions() throws SQLException {
         return auctionRepo.findAll()
                 .stream()
+                .map(auction -> {
+                    try {
+                        return updateAuctionStatus(auction.getId());
+                    } catch (SQLException e) {
+                        System.err.println("[AuctionService] Không thể cập nhật trạng thái phiên "
+                                + auction.getId() + ": " + e.getMessage());
+                        return auction;
+                    }
+                })
                 .map(this::toDTO)
                 .collect(Collectors.toList());
     }
@@ -182,6 +201,16 @@ public class AuctionService {
     public List<AuctionDTO> getAuctionsByStatus(AuctionStatus status) throws SQLException {
         return auctionRepo.findByStatus(status)
                 .stream()
+                .map(auction -> {
+                    try {
+                        return updateAuctionStatus(auction.getId());
+                    } catch (SQLException e) {
+                        System.err.println("[AuctionService] Không thể cập nhật trạng thái phiên "
+                                + auction.getId() + ": " + e.getMessage());
+                        return auction;
+                    }
+                })
+                .filter(auction -> auction.getStatus() == status)
                 .map(this::toDTO)
                 .collect(Collectors.toList());
     }
@@ -189,6 +218,15 @@ public class AuctionService {
     public List<AuctionDTO> getAuctionsBySeller(String sellerId) throws SQLException {
         return auctionRepo.findBySellerId(sellerId)
                 .stream()
+                .map(auction -> {
+                    try {
+                        return updateAuctionStatus(auction.getId());
+                    } catch (SQLException e) {
+                        System.err.println("[AuctionService] Không thể cập nhật trạng thái phiên "
+                                + auction.getId() + ": " + e.getMessage());
+                        return auction;
+                    }
+                })
                 .map(this::toDTO)
                 .collect(Collectors.toList());
     }
@@ -196,38 +234,78 @@ public class AuctionService {
     public AuctionDTO payAuction(String auctionId, String payerId)
             throws SQLException {
 
-        Auction auction = findAuctionOrThrow(auctionId);
+        Auction updatedAuction;
 
-        validatePayment(auction, payerId);
+        try (Connection connection =
+                     DatabaseConfig.getInstance().getConnection()) {
 
-        // Đã thanh toán rồi thì không xử lý thêm.
-        if (auction.getStatus() == AuctionStatus.PAID) {
-            return toDTO(auction);
-        }
+            connection.setAutoCommit(false);
 
-        double paymentAmount = auction.getCurrentPrice();
+            try {
+                Auction auction = auctionRepo.lockByIdForUpdate(
+                                connection,
+                                auctionId
+                        )
+                        .orElseThrow(() ->
+                                new AuctionNotFoundException(
+                                        "Không tìm thấy phiên đấu giá: " + auctionId
+                                )
+                        );
 
-        walletService.payFromLocked(
-                payerId,
-                paymentAmount,
-                auctionId,
-                "Thanh toán phiên đấu giá"
-        );
+                // Nếu đã thanh toán/hoàn tất rồi thì không xử lý lại
+                if (auction.getStatus() == AuctionStatus.PAID
+                        || auction.getStatus() == AuctionStatus.COMPLETED) {
 
-        auctionRepo.updateStatus(
-                auctionId,
-                AuctionStatus.PAID
-        );
+                    connection.commit();
+                    return toDTO(auction);
+                }
 
-        Auction updated =
-                auctionRepo.findById(auctionId)
+                validatePayment(auction, payerId);
+
+                double paymentAmount = auction.getCurrentPrice();
+
+                walletService.payFromLockedInTransaction(
+                        connection,
+                        payerId,
+                        paymentAmount,
+                        auctionId,
+                        "Thanh toán phiên đấu giá"
+                );
+
+                auctionRepo.updateStatus(
+                        connection,
+                        auctionId,
+                        AuctionStatus.PAID
+                );
+
+                updatedAuction = auctionRepo.lockByIdForUpdate(
+                                connection,
+                                auctionId
+                        )
                         .orElseThrow(() ->
                                 new AuctionNotFoundException(
                                         "Không tìm thấy phiên sau khi thanh toán."
                                 )
                         );
 
-        return toDTO(updated);
+                connection.commit();
+
+            } catch (Exception e) {
+                connection.rollback();
+
+                if (e instanceof SQLException sqlException) {
+                    throw sqlException;
+                }
+
+                if (e instanceof RuntimeException runtimeException) {
+                    throw runtimeException;
+                }
+
+                throw new SQLException(e);
+            }
+        }
+
+        return toDTO(updatedAuction);
     }
 
     public AuctionDTO confirmReceived(
@@ -267,6 +345,16 @@ public class AuctionService {
                         );
 
         return toDTO(updated);
+    }
+
+    private void validateSellerOwnership(Auction auction, String sellerId) {
+        if (sellerId == null || sellerId.isBlank()) {
+            throw new IllegalArgumentException("Không xác định được người bán.");
+        }
+
+        if (auction.getSellerId() == null || !auction.getSellerId().equals(sellerId)) {
+            throw new SecurityException("Bạn không có quyền thao tác phiên đấu giá này.");
+        }
     }
 
     private void validatePayment(Auction auction, String payerId) {

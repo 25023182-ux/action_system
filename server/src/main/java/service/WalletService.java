@@ -87,6 +87,7 @@ public class WalletService {
                                 description
                         );
 
+
                 walletRepository.insertTransaction(c, tx);
 
                 c.commit();
@@ -245,8 +246,39 @@ public class WalletService {
         }
     }
 
-    //Thanh toán khi thắng auction
+    // Thanh toán khi thắng auction
     public void payFromLocked(
+            String userId,
+            double amount,
+            String auctionId,
+            String description
+    ) throws SQLException {
+
+        try (Connection c =
+                     DatabaseConfig.getInstance().getConnection()) {
+
+            c.setAutoCommit(false);
+
+            try {
+                payFromLockedInTransaction(
+                        c,
+                        userId,
+                        amount,
+                        auctionId,
+                        description
+                );
+
+                c.commit();
+
+            } catch (Exception e) {
+                c.rollback();
+                throw e;
+            }
+        }
+    }
+    // Logic thanh toán dùng trong transaction có sẵn
+    public void payFromLockedInTransaction(
+            Connection c,
             String userId,
             double amount,
             String auctionId,
@@ -259,74 +291,56 @@ public class WalletService {
             );
         }
 
-        try (Connection c =
-                     DatabaseConfig.getInstance().getConnection()) {
-
-            c.setAutoCommit(false);
-
-            try {
-
-                WalletSnapshot snapshot =
-                        walletRepository.lockWalletForUpdate(
-                                c,
-                                userId
-                        );
-
-                double balance = snapshot.getBalance();
-                double locked = snapshot.getLockedBalance();
-
-                if (balance < amount) {
-
-                    throw new IllegalStateException(
-                            "Balance is not enough"
-                    );
-                }
-
-                if (locked < amount) {
-
-                    throw new IllegalStateException(
-                            "Locked balance is not enough"
-                    );
-                }
-
-                double newBalance = balance - amount;
-                double newLocked = locked - amount;
-
-                walletRepository.updateBalance(
+        WalletSnapshot snapshot =
+                walletRepository.lockWalletForUpdate(
                         c,
-                        userId,
-                        newBalance
+                        userId
                 );
 
-                walletRepository.updateLockedBalance(
-                        c,
-                        userId,
-                        newLocked
-                );
+        double balance = snapshot.getBalance();
+        double locked = snapshot.getLockedBalance();
 
-                WalletTransaction tx =
-                        buildTransaction(
-                                userId,
-                                WalletTransactionType.PAYMENT,
-                                amount,
-                                balance,
-                                newBalance,
-                                locked,
-                                newLocked,
-                                auctionId,
-                                description
-                        );
-
-                walletRepository.insertTransaction(c, tx);
-
-                c.commit();
-
-            } catch (Exception e) {
-
-                c.rollback();
-                throw e;
-            }
+        if (balance < amount) {
+            throw new IllegalStateException(
+                    "Balance is not enough"
+            );
         }
+
+        if (locked < amount) {
+            throw new IllegalStateException(
+                    "Locked balance is not enough"
+            );
+        }
+
+        double newBalance = balance - amount;
+        double newLocked = locked - amount;
+
+        walletRepository.updateBalance(
+                c,
+                userId,
+                newBalance
+        );
+
+        walletRepository.updateLockedBalance(
+                c,
+                userId,
+                newLocked
+        );
+
+        WalletTransaction tx =
+                buildTransaction(
+                        userId,
+                        WalletTransactionType.PAYMENT,
+                        amount,
+                        balance,
+                        newBalance,
+                        locked,
+                        newLocked,
+                        auctionId,
+                        description
+                );
+
+        walletRepository.insertTransaction(c, tx);
     }
 
     /**
@@ -431,5 +445,103 @@ public class WalletService {
         tx.setCreatedAt(LocalDateTime.now());
 
         return tx;
+    }
+    // Khóa tiền bằng connection đang có sẵn để dùng chung transaction
+    public void lockAmount(
+            Connection c,
+            String userId,
+            double amount,
+            String auctionId,
+            String description
+    ) throws SQLException {
+
+        if (amount <= 0) {
+            return;
+        }
+
+        WalletSnapshot snapshot =
+                walletRepository.lockWalletForUpdate(c, userId);
+
+        double balance = snapshot.getBalance();
+        double locked = snapshot.getLockedBalance();
+        double available = balance - locked;
+
+        if (available < amount) {
+            throw new IllegalStateException(
+                    "Số dư khả dụng không đủ."
+            );
+        }
+
+        double newLocked = locked + amount;
+
+        walletRepository.updateLockedBalance(
+                c,
+                userId,
+                newLocked
+        );
+
+        WalletTransaction tx =
+                buildTransaction(
+                        userId,
+                        WalletTransactionType.LOCK,
+                        amount,
+                        balance,
+                        balance,
+                        locked,
+                        newLocked,
+                        auctionId,
+                        description
+                );
+
+        walletRepository.insertTransaction(c, tx);
+    }
+
+    // Mở khóa tiền bằng connection đang có sẵn để dùng chung transaction
+    public void unlockAmount(
+            Connection c,
+            String userId,
+            double amount,
+            String auctionId,
+            String description
+    ) throws SQLException {
+
+        if (amount <= 0) {
+            return;
+        }
+
+        WalletSnapshot snapshot =
+                walletRepository.lockWalletForUpdate(c, userId);
+
+        double balance = snapshot.getBalance();
+        double locked = snapshot.getLockedBalance();
+
+        if (locked < amount) {
+            throw new IllegalStateException(
+                    "Số tiền đang bị giữ không đủ."
+            );
+        }
+
+        double newLocked = locked - amount;
+
+        walletRepository.updateLockedBalance(
+                c,
+                userId,
+                newLocked
+        );
+
+        WalletTransaction tx =
+                buildTransaction(
+                        userId,
+                        WalletTransactionType.UNLOCK,
+                        amount,
+                        balance,
+                        balance,
+                        locked,
+                        newLocked,
+                        auctionId,
+                        description
+                );
+
+        walletRepository.insertTransaction(c, tx);
     }
 }

@@ -4,9 +4,12 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import service.AuctionService;
 import service.ItemService;
+import service.UserService;
 import enums.ItemType;
 import util.JsonUtil;
 import util.TimeUtil;
+import repository.UserRepository;
+import realtime.AuctionNotifier;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,6 +23,7 @@ public class AuctionController implements HttpHandler {
 
     private final AuctionService auctionService;
     private final ItemService itemService;
+    private final UserService userService;
 
     public AuctionController(AuctionService auctionService) {
         this(auctionService, null);
@@ -28,7 +32,7 @@ public class AuctionController implements HttpHandler {
     public AuctionController(AuctionService auctionService, ItemService itemService) {
         this.auctionService = auctionService;
         this.itemService = itemService;
-    }
+        this.userService = new UserService(new UserRepository());    }
 
     @Override
     public void handle(HttpExchange exchange) throws IOException {
@@ -45,6 +49,9 @@ public class AuctionController implements HttpHandler {
         try {
             if ("GET".equalsIgnoreCase(method) && path.endsWith("/auctions")) {
                 handleList(exchange);
+
+            } else if ("GET".equalsIgnoreCase(method) && path.matches(".*/auctions/[^/]+$")) {
+                handleGetById(exchange, path);
 
             } else if ("POST".equalsIgnoreCase(method) && path.endsWith("/auctions")) {
                 handleCreate(exchange);
@@ -67,6 +74,8 @@ public class AuctionController implements HttpHandler {
                 sendJson(exchange, 404, Map.of("error", "Not Found"));
             }
 
+        } catch (SecurityException e) {
+            sendJson(exchange, 403, Map.of("error", e.getMessage()));
         } catch (Exception e) {
             sendJson(exchange, 400, Map.of("error", e.getMessage()));
         }
@@ -82,6 +91,21 @@ public class AuctionController implements HttpHandler {
         }
 
         sendJson(exchange, 200, auctionService.getAllAuctions());
+    }
+
+    private void handleGetById(HttpExchange exchange, String path) throws Exception {
+        String cleanPath = path.endsWith("/")
+                ? path.substring(0, path.length() - 1)
+                : path;
+
+        String auctionId = cleanPath.substring(cleanPath.lastIndexOf('/') + 1);
+
+        if (auctionId.isBlank() || "auctions".equals(auctionId)) {
+            sendJson(exchange, 400, Map.of("error", "Missing auction id."));
+            return;
+        }
+
+        sendJson(exchange, 200, auctionService.getAuction(auctionId));
     }
 
     @SuppressWarnings("unchecked")
@@ -167,6 +191,8 @@ public class AuctionController implements HttpHandler {
                 endTime
         );
 
+        notifyAuctionListChanged("CREATED", itemId);
+
         sendJson(exchange, 201, Map.of(
                 "message", "Auction created successfully.",
                 "itemId", itemId
@@ -185,8 +211,10 @@ public class AuctionController implements HttpHandler {
             sendJson(exchange, 400, Map.of("error", "Missing auction id."));
             return;
         }
+        validateAdmin(exchange);
 
         auctionService.cancelAuction(auctionId);
+        notifyAuctionListChanged("CANCELED", auctionId);
         sendJson(exchange, 200, Map.of("message", "Auction cancelled successfully."));
     }
     @SuppressWarnings("unchecked")
@@ -282,6 +310,12 @@ public class AuctionController implements HttpHandler {
         String body = readBody(exchange);
         Map<String, Object> req = JsonUtil.fromJson(body, Map.class);
 
+        String sellerId = getString(req, "sellerId");
+
+        if (sellerId == null || sellerId.isBlank()) {
+            throw new IllegalArgumentException("Missing sellerId.");
+        }
+
         String itemName = getString(req, "itemName");
         String description = getString(req, "description");
         String imageUrl = getString(req, "imageUrl");
@@ -298,6 +332,7 @@ public class AuctionController implements HttpHandler {
 
         Object updated = auctionService.updateAuction(
                 auctionId,
+                sellerId,
                 itemName,
                 description,
                 startPrice,
@@ -307,6 +342,7 @@ public class AuctionController implements HttpHandler {
                 itemTypeRaw
         );
 
+        notifyAuctionListChanged("UPDATED", auctionId);
         sendJson(exchange, 200, updated);
     }
 
@@ -319,7 +355,15 @@ public class AuctionController implements HttpHandler {
             return;
         }
 
-        auctionService.deleteAuction(auctionId);
+        String query = exchange.getRequestURI().getQuery();
+        String sellerId = getQueryParam(query, "sellerId");
+
+        if (sellerId == null || sellerId.isBlank()) {
+            throw new IllegalArgumentException("Missing sellerId.");
+        }
+
+        auctionService.deleteAuction(auctionId, sellerId);
+        notifyAuctionListChanged("DELETED", auctionId);
         sendNoContent(exchange);
     }
 
@@ -373,6 +417,15 @@ public class AuctionController implements HttpHandler {
         return null;
     }
 
+    private void validateAdmin(HttpExchange exchange) throws Exception {
+        String adminId = getQueryParam(
+                exchange.getRequestURI().getQuery(),
+                "adminId"
+        );
+
+        userService.validateAdmin(adminId);
+    }
+
     private String getString(Map<String, Object> map, String key) {
         Object value = map.get(key);
         return value == null ? null : String.valueOf(value);
@@ -402,6 +455,10 @@ public class AuctionController implements HttpHandler {
         try (InputStream inputStream = exchange.getRequestBody()) {
             return new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
         }
+    }
+
+    private void notifyAuctionListChanged(String action, String auctionId) {
+        AuctionNotifier.getInstance().notifyAuctionListChanged(action, auctionId);
     }
 
     private void sendJson(HttpExchange exchange, int status, Object body) throws IOException {

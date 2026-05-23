@@ -27,10 +27,9 @@ public class AuctionRepository {
     public void save(Auction auction) throws SQLException {
         String sql = """
                 INSERT INTO auctions(
-                    id, item_id, seller_id, current_price, current_winner_id,
-                    start_time, end_time, status
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                id, item_id, seller_id, current_price, current_winner_id,
+                start_time, end_time, status, anti_sniping_extensions)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)  
                 """;
 
         try (Connection connection = conn();
@@ -44,6 +43,7 @@ public class AuctionRepository {
             statement.setTimestamp(6, Timestamp.valueOf(auction.getStartTime()));
             statement.setTimestamp(7, Timestamp.valueOf(auction.getEndTime()));
             statement.setString(8, auction.getStatus().name());
+            statement.setInt(9, auction.getAntiSnipingExtensions());
 
             statement.executeUpdate();
         }
@@ -56,7 +56,7 @@ public class AuctionRepository {
 
         String sql = """
                 SELECT id, item_id, seller_id, current_price, current_winner_id,
-                       start_time, end_time, status
+                       start_time, end_time, status, anti_sniping_extensions
                 FROM auctions
                 WHERE id = ?
                 """;
@@ -76,12 +76,43 @@ public class AuctionRepository {
         return Optional.empty();
     }
 
+    // Lock auction row để xử lý bid trong cùng transaction
+    public Optional<Auction> lockByIdForUpdate(Connection connection, String id)
+            throws SQLException {
+
+        if (id == null || id.isBlank()) {
+            return Optional.empty();
+        }
+
+        String sql = """
+            
+                SELECT id, item_id, seller_id, current_price, current_winner_id,
+                   start_time, end_time, status, anti_sniping_extensions
+            FROM auctions
+            WHERE id = ?
+            FOR UPDATE
+            """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, id);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return Optional.of(mapRow(resultSet));
+                }
+            }
+        }
+
+        return Optional.empty();
+    }
+
     public List<Auction> findByStatus(AuctionStatus status) throws SQLException {
         List<Auction> auctions = new ArrayList<>();
 
         String sql = """
                 SELECT id, item_id, seller_id, current_price, current_winner_id,
-                       start_time, end_time, status
+                       start_time, end_time, status, anti_sniping_extensions
                 FROM auctions
                 WHERE status = ?
                 ORDER BY start_time DESC
@@ -107,7 +138,7 @@ public class AuctionRepository {
 
         String sql = """
                 SELECT id, item_id, seller_id, current_price, current_winner_id,
-                       start_time, end_time, status
+                       start_time, end_time, status, anti_sniping_extensions
                 FROM auctions
                 WHERE status IN (?, ?)
                   AND end_time <= ?
@@ -136,7 +167,7 @@ public class AuctionRepository {
 
         String sql = """
                 SELECT id, item_id, seller_id, current_price, current_winner_id,
-                       start_time, end_time, status
+                       start_time, end_time, status, anti_sniping_extensions
                 FROM auctions
                 WHERE seller_id = ?
                 ORDER BY start_time DESC
@@ -162,7 +193,7 @@ public class AuctionRepository {
 
         String sql = """
                 SELECT id, item_id, seller_id, current_price, current_winner_id,
-                       start_time, end_time, status
+                       start_time, end_time, status, anti_sniping_extensions
                 FROM auctions
                 ORDER BY start_time DESC
                 """;
@@ -237,6 +268,34 @@ public class AuctionRepository {
         }
     }
 
+    // Cập nhật giá và winner trong transaction đang mở
+    public boolean updateBidStateIfHigher(Connection connection,
+                                          String auctionId,
+                                          double newPrice,
+                                          String winnerId)
+            throws SQLException {
+
+        String sql = """
+            UPDATE auctions
+            SET current_price = ?, current_winner_id = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+              AND status = ?
+              AND end_time > CURRENT_TIMESTAMP
+              AND current_price < ?
+            """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setDouble(1, newPrice);
+            statement.setString(2, winnerId);
+            statement.setString(3, auctionId);
+            statement.setString(4, AuctionStatus.RUNNING.name());
+            statement.setDouble(5, newPrice);
+
+            return statement.executeUpdate() == 1;
+        }
+    }
+
     public void updateStatus(String auctionId, AuctionStatus status) throws SQLException {
         String sql = """
                 UPDATE auctions
@@ -246,6 +305,27 @@ public class AuctionRepository {
 
         try (Connection connection = conn();
              PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, status.name());
+            statement.setString(2, auctionId);
+
+            statement.executeUpdate();
+        }
+    }
+
+    // Cập nhật trạng thái auction bằng connection đang có sẵn để dùng chung transaction
+    public void updateStatus(Connection connection,
+                             String auctionId,
+                             AuctionStatus status)
+            throws SQLException {
+
+        String sql = """
+            UPDATE auctions
+            SET status = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, status.name());
             statement.setString(2, auctionId);
@@ -270,6 +350,54 @@ public class AuctionRepository {
             statement.executeUpdate();
         }
     }
+
+    // Cập nhật thời gian kết thúc và số lần anti-sniping đã gia hạn
+    public void updateEndTimeAndExtensionCount(
+            String auctionId,
+            LocalDateTime newEndTime,
+            int extensionCount
+    ) throws SQLException {
+
+        String sql = """
+            UPDATE auctions
+            SET end_time = ?,
+                anti_sniping_extensions = ?,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """;
+
+        try (Connection connection = conn();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setTimestamp(1, Timestamp.valueOf(newEndTime));
+            statement.setInt(2, extensionCount);
+            statement.setString(3, auctionId);
+
+            statement.executeUpdate();
+        }
+    }
+
+    // Cập nhật giá hiện tại của auction
+    public void updateCurrentPrice(String auctionId, double currentPrice)
+            throws SQLException {
+
+        String sql = """
+            UPDATE auctions
+            SET current_price = ?,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """;
+
+        try (Connection connection = conn();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setDouble(1, currentPrice);
+            statement.setString(2, auctionId);
+
+            statement.executeUpdate();
+        }
+    }
+
     public void updateAuctionTimes(String auctionId,
                                    LocalDateTime newStartTime,
                                    LocalDateTime newEndTime) throws SQLException {
@@ -310,7 +438,8 @@ public class AuctionRepository {
                 resultSet.getString("current_winner_id"),
                 resultSet.getTimestamp("start_time").toLocalDateTime(),
                 resultSet.getTimestamp("end_time").toLocalDateTime(),
-                AuctionStatus.valueOf(resultSet.getString("status"))
+                AuctionStatus.valueOf(resultSet.getString("status")),
+                resultSet.getInt("anti_sniping_extensions")
         );
     }
 }

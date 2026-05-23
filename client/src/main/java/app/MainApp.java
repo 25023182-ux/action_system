@@ -6,6 +6,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
+import util.WindowUtil;
 import service.RealtimeClient;
 import controller.SessionContext;
 import java.net.URL;
@@ -30,14 +31,15 @@ public class MainApp extends Application {
 
         primaryStage.setTitle(APP_TITLE);
         primaryStage.setScene(scene);
-        primaryStage.setMinWidth(1000);
-        primaryStage.setMinHeight(650);
+        primaryStage.setMinWidth(1100);
+        primaryStage.setMinHeight(700);
         primaryStage.setResizable(true);
 
-        // Không bắt buộc. Nếu chưa có icon thì app vẫn chạy bình thường.
         addAppIcon(primaryStage, "/images/app-icon.png");
 
+        WindowUtil.init(primaryStage);
         primaryStage.show();
+        WindowUtil.fitPrimaryStageToScreen();
     }
 
     @Override

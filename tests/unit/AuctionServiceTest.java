@@ -35,7 +35,7 @@ class AuctionServiceTest {
                     pastEndTime);
         });
 
-        assertTrue(exception.getMessage().contains("KhÃ´ng thá»ƒ táº¡o phiÃªn Ä‘áº¥u giÃ¡ Ä‘Ã£ káº¿t thÃºc"),
+        assertTrue(exception.getMessage().contains("Không thể tạo phiên đấu giá đã kết thúc"),
                 "Expected exception for creating an auction that has already ended.");
     }
 

@@ -1,32 +1,27 @@
-# Build
 target/
-out/
+client/target/
+server/target/
+database/target/
 
-# IntelliJ
 .idea/
+.vscode/
+out/
+build/
 *.iml
+*.jar
 
-# Logs
-*.log
+FULL_PROJECT_CODE*.txt
+all_code_encoding_check.txt
+encoding_suspect*.txt
+status_check.txt
+auction_status_fix_files.txt
+server_files.txt
+project_tree*.txt
 
-# Temp / backup
-backup-auth-ui/
-temp-controllers/
 exported_code/
+temp-controllers/
+backup-auth-ui/
+client/src/main/java_backup_before_encoding_fix/
 
-# Runtime uploads
+logs/
 uploads/
-
-# Generated files
-project-structure.txt
-auction_backend.txt
-auction_client.txt
-auction_filter_files.txt
-structure.txt
-structure_after.txt
-image_backend_context_2.txt
-image_flow_context.txt
-ui_home_context.txt
-
-# Backup files
-*.bak

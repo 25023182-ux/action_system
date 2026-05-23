@@ -1,5 +1,7 @@
 package controller;
 
+import javafx.application.Platform;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -17,8 +19,10 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import model.AuctionModel;
 import service.ClientAuctionService;
+import service.RealtimeClient;
 import util.AlertUtil;
 import util.LocalImageStore;
+import util.WindowUtil;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -35,6 +39,8 @@ public class SellerController {
     private static final int WINDOW_WIDTH = 1200;
     private static final int WINDOW_HEIGHT = 760;
     private static final String STYLE_CSS = "/css/style.css";
+    private static final String REALTIME_LISTENER_KEY = "seller-auction-list";
+
     private AuctionModel currentEditingAuction;
     private boolean editMode = false;
 
@@ -53,7 +59,7 @@ public class SellerController {
 
     @FXML private TableView<AuctionModel> sellerAuctionTable;
     @FXML private TableColumn<AuctionModel, String> itemNameColumn;
-    @FXML private TableColumn<AuctionModel, Double> priceColumn;
+    @FXML private TableColumn<AuctionModel, String> priceColumn;
     @FXML private TableColumn<AuctionModel, String> statusColumn;
     @FXML private TableColumn<AuctionModel, String> endTimeColumn;
 
@@ -66,15 +72,23 @@ public class SellerController {
         itemTypeBox.setValue("ELECTRONICS");
 
         itemNameColumn.setCellValueFactory(new PropertyValueFactory<>("itemName"));
-        priceColumn.setCellValueFactory(new PropertyValueFactory<>("currentPrice"));
-        statusColumn.setCellValueFactory(data ->
-                new javafx.beans.property.SimpleStringProperty(displaySellerStatus(data.getValue()))
+
+        priceColumn.setCellValueFactory(data ->
+                new SimpleStringProperty(
+                        formatCurrency(data.getValue().getCurrentPrice())
+                )
         );
+
+        statusColumn.setCellValueFactory(data ->
+                new SimpleStringProperty(displaySellerStatus(data.getValue()))
+        );
+
         endTimeColumn.setCellValueFactory(new PropertyValueFactory<>("endTime"));
 
         sellerAuctionTable.setItems(myAuctions);
 
         fillDefaultTimes();
+        setupRealtimeListRefresh();
         loadMyAuctions();
     }
 
@@ -125,7 +139,8 @@ public class SellerController {
                 throw new IllegalStateException("Ảnh upload bị lỗi hoặc rỗng.");
             }
 
-            imageUrlField.setText("uploads/auctions/" + target.getFileName().toString());        } catch (Exception e) {
+            imageUrlField.setText("uploads/auctions/" + target.getFileName().toString());
+        } catch (Exception e) {
             AlertUtil.showError("Lỗi chọn ảnh", readableError(e));
         }
     }
@@ -136,9 +151,11 @@ public class SellerController {
             AuctionForm form = readAndValidateForm();
 
             if (editMode && currentEditingAuction != null) {
+                String currentSellerId = getCurrentSellerId();
 
                 clientAuctionService.updateAuction(
                         currentEditingAuction.getId(),
+                        currentSellerId,
                         form.itemName(),
                         form.description(),
                         form.startPrice(),
@@ -159,11 +176,8 @@ public class SellerController {
 
                 editMode = false;
                 currentEditingAuction = null;
-
                 itemTypeBox.setDisable(false);
-
             } else {
-
                 String sellerId = getCurrentSellerId();
 
                 clientAuctionService.createAuction(
@@ -189,7 +203,6 @@ public class SellerController {
 
             clearForm();
             loadMyAuctions();
-
         } catch (Exception e) {
             AlertUtil.showError(
                     "Thao tác thất bại",
@@ -208,13 +221,18 @@ public class SellerController {
         }
 
         try {
-            clientAuctionService.deleteAuction(selected.getId());
+            clientAuctionService.deleteAuction(
+                    selected.getId(),
+                    getCurrentSellerId()
+            );
+
             AlertUtil.showSuccess("Xóa phiên đấu giá thành công.");
             loadMyAuctions();
         } catch (Exception e) {
             AlertUtil.showError("Xóa phiên thất bại", readableError(e));
         }
     }
+
     @FXML
     private void handleEditAuction() {
         AuctionModel selected = sellerAuctionTable.getSelectionModel().getSelectedItem();
@@ -247,6 +265,7 @@ public class SellerController {
 
         itemTypeBox.setValue(type);
         itemTypeBox.setDisable(false);
+
         AlertUtil.showInfo(
                 "Chế độ chỉnh sửa",
                 "Bạn đang chỉnh sửa phiên: " + selected.getItemName()
@@ -260,12 +279,14 @@ public class SellerController {
 
     @FXML
     private void handleBack() {
+        cleanupRealtimeListRefresh();
         navigateTo("/fxml/auction-list.fxml", "Trang chủ", false);
     }
 
     @FXML
     private void handleLogout() {
         try {
+            cleanupRealtimeListRefresh();
             SessionContext.clear();
             navigateTo("/fxml/login.fxml", "Đăng nhập", false);
         } catch (Exception e) {
@@ -300,9 +321,9 @@ public class SellerController {
         if ((itemType == null || itemType.isBlank())
                 && editMode
                 && currentEditingAuction != null) {
-
             itemType = currentEditingAuction.getItemType();
         }
+
         String description = descriptionArea.getText() == null ? "" : descriptionArea.getText().trim();
         String imageUrl = text(imageUrlField);
 
@@ -359,21 +380,21 @@ public class SellerController {
         long running = auctions == null
                 ? 0
                 : auctions.stream()
-                  .filter(a -> isRunning(a.getStatus()))
-                  .count();
+                .filter(a -> isRunning(a.getStatus()))
+                .count();
 
         long ended = auctions == null
                 ? 0
                 : auctions.stream()
-                  .filter(a -> isEnded(a.getStatus()))
-                  .count();
+                .filter(a -> isEnded(a.getStatus()))
+                .count();
 
         double revenue = auctions == null
                 ? 0
                 : auctions.stream()
-                  .filter(a -> isEnded(a.getStatus()))
-                  .mapToDouble(AuctionModel::getCurrentPrice)
-                  .sum();
+                .filter(a -> isEnded(a.getStatus()))
+                .mapToDouble(AuctionModel::getCurrentPrice)
+                .sum();
 
         totalItemsLabel.setText(String.valueOf(total));
         runningAuctionsLabel.setText(String.valueOf(running));
@@ -386,7 +407,7 @@ public class SellerController {
             return "Không xác định";
         }
 
-        String status = auction.getStatus().trim().toUpperCase();
+        String status = auction.getStatus().trim().toUpperCase(Locale.ROOT);
 
         return switch (status) {
             case "OPEN" -> "Sắp diễn ra";
@@ -421,7 +442,7 @@ public class SellerController {
             return false;
         }
 
-        String s = status.toUpperCase();
+        String s = status.toUpperCase(Locale.ROOT);
         return s.equals("RUNNING") || s.equals("OPEN") || s.equals("LIVE");
     }
 
@@ -430,7 +451,7 @@ public class SellerController {
             return false;
         }
 
-        String s = status.toUpperCase();
+        String s = status.toUpperCase(Locale.ROOT);
         return s.equals("FINISHED") || s.equals("ENDED") || s.equals("PAID");
     }
 
@@ -474,6 +495,7 @@ public class SellerController {
             stage.setTitle("AuctionHub - " + title);
             stage.setScene(scene);
             stage.show();
+            WindowUtil.fitToScreen(stage);
         } catch (Exception e) {
             AlertUtil.showError("Không thể chuyển trang", readableError(e));
         }
@@ -481,6 +503,7 @@ public class SellerController {
 
     private void addStylesheet(Scene scene) {
         var css = getClass().getResource(STYLE_CSS);
+
         if (css != null) {
             scene.getStylesheets().add(css.toExternalForm());
         }
@@ -516,5 +539,25 @@ public class SellerController {
             LocalDateTime endTime,
             String imageUrl
     ) {
+    }
+
+    private void setupRealtimeListRefresh() {
+        RealtimeClient realtimeClient = RealtimeClient.getInstance();
+
+        if (!realtimeClient.isConnected()) {
+            realtimeClient.connect();
+        }
+
+        realtimeClient.addAuctionEventListener(REALTIME_LISTENER_KEY, message -> {
+            if (message == null || message.isBlank()) {
+                return;
+            }
+
+            Platform.runLater(this::loadMyAuctions);
+        });
+    }
+
+    private void cleanupRealtimeListRefresh() {
+        RealtimeClient.getInstance().removeAuctionEventListener(REALTIME_LISTENER_KEY);
     }
 }

@@ -43,6 +43,31 @@ public class BidRepository {
         }
     }
 
+    // Lưu bid bằng connection đang có sẵn để dùng chung transaction
+    public void save(Connection connection, BidTransaction bid)
+            throws SQLException {
+
+        if (bid == null) {
+            throw new IllegalArgumentException("BidTransaction không được null.");
+        }
+
+        String sql = """
+            INSERT INTO bids(id, auction_id, bidder_id, amount, bid_time)
+            VALUES (?, ?, ?, ?, ?)
+            """;
+
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, bid.getId());
+            statement.setString(2, bid.getAuctionId());
+            statement.setString(3, bid.getBidderId());
+            statement.setDouble(4, bid.getAmount());
+            statement.setTimestamp(5, Timestamp.valueOf(bid.getBidTime()));
+
+            statement.executeUpdate();
+        }
+    }
+
     public List<BidTransaction> findByAuctionId(String auctionId) throws SQLException {
         if (auctionId == null || auctionId.isBlank()) {
             throw new IllegalArgumentException("auctionId không được để trống.");

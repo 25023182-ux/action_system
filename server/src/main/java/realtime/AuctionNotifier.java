@@ -6,8 +6,9 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Subject / Event-publisher â€“ gá»­i sá»± kiá»‡n bid má»›i tá»›i cÃ¡c observer Ä‘Ã£ Ä‘Äƒng kÃ½.
- * Thread-safe nhá» CopyOnWriteArrayList.
+ * Subject/Event-publisher của hệ thống realtime.
+ *
+ * Dùng CopyOnWriteArrayList để đảm bảo thread-safe khi nhiều request cùng notify.
  */
 public class AuctionNotifier {
 
@@ -15,7 +16,8 @@ public class AuctionNotifier {
 
     private final List<AuctionObserver> observers = new CopyOnWriteArrayList<>();
 
-    private AuctionNotifier() {}
+    private AuctionNotifier() {
+    }
 
     public static synchronized AuctionNotifier getInstance() {
         if (instance == null) {
@@ -25,6 +27,10 @@ public class AuctionNotifier {
     }
 
     public void register(AuctionObserver observer) {
+        if (observer == null || observers.contains(observer)) {
+            return;
+        }
+
         observers.add(observer);
     }
 
@@ -33,12 +39,26 @@ public class AuctionNotifier {
     }
 
     /**
-     * ThÃ´ng bÃ¡o tá»›i táº¥t cáº£ observer (thread-safe).
+     * Thông báo bid mới tới toàn bộ observer.
      */
     public void notifyObservers(String auctionId, BidDTO bidDTO) {
         for (AuctionObserver obs : observers) {
             obs.onBidUpdate(auctionId, bidDTO);
         }
     }
-}
 
+    /**
+     * Thông báo danh sách phiên đấu giá đã thay đổi.
+     *
+     * Ví dụ:
+     * - CREATED: seller tạo phiên mới
+     * - UPDATED: seller sửa phiên
+     * - CANCELED: admin hủy phiên
+     * - DELETED: seller xóa phiên
+     */
+    public void notifyAuctionListChanged(String action, String auctionId) {
+        for (AuctionObserver obs : observers) {
+            obs.onAuctionListChanged(action, auctionId);
+        }
+    }
+}

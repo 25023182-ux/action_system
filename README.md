@@ -1,39 +1,61 @@
-﻿# DauGiaTrucTuyen - He thong dau gia truc tuyen
+# AuctionHub - Online Auction System
 
-## Mo hinh chay he thong
+## 1. Giới thiệu
 
-Project chay theo mo hinh Client-Server.
+AuctionHub là hệ thống đấu giá trực tuyến được xây dựng bằng Java, JavaFX, Maven, MySQL, REST API và WebSocket. Hệ thống hỗ trợ các vai trò Bidder, Seller và Admin.
 
-Khi demo hoac chay nhom:
-- Chi mot may duoc chon lam SERVER chinh.
-- Chi SERVER chinh chay MySQL local va MainServer.
-- Chi SERVER chinh duoc truy cap database.
-- Cac may khac chi chay JavaFX Client.
-- Client ket noi toi SERVER chinh qua API_BASE_URL va WS_URL.
-- Khong chay nhieu MainServer voi nhieu database local khac nhau trong cung mot phien demo vi du lieu se khong dong bo.
+## 2. Chức năng chính
 
-## Cau hinh SERVER chinh
+- Đăng ký, đăng nhập tài khoản.
+- Phân quyền người dùng: Bidder, Seller, Admin.
+- Xem danh sách phiên đấu giá.
+- Tìm kiếm, lọc, sắp xếp phiên đấu giá.
+- Seller tạo, sửa, xoá phiên đấu giá.
+- Bidder đặt giá trong phiên đang diễn ra.
+- Kiểm tra giá đặt hợp lệ.
+- Kiểm tra số dư ví trước khi đặt giá.
+- Tự động chuyển trạng thái phiên: OPEN, RUNNING, FINISHED, PAID, COMPLETED.
+- Admin quản lý người dùng và huỷ phiên đấu giá.
+- Thanh toán phiên thắng và xác nhận nhận hàng.
 
-May server chinh can co MySQL local va database auction_db.
+## 3. Chức năng nâng cao
 
-PowerShell:
-setx DB_URL "jdbc:mysql://localhost:3306/auction_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh"
-setx DB_USERNAME "root"
-setx DB_PASSWORD "password"
+- Auto-Bidding với maxBid và increment.
+- Concurrent Bidding để xử lý nhiều người đặt giá đồng thời.
+- Anti-sniping: tự động gia hạn phiên nếu có bid trong những giây cuối.
+- Realtime update qua WebSocket.
+- Biểu đồ lịch sử giá.
+- Ví điện tử: nạp tiền, khoá tiền, thanh toán và giải phóng tiền.
 
-## Cau hinh CLIENT chay cung may server
+## 4. Kiến trúc
 
-setx API_BASE_URL "http://localhost:8080/api"
-setx WS_URL "ws://localhost:8081"
+- Client: JavaFX, FXML, CSS.
+- Server: Controller, Service, Repository, Model.
+- Database: MySQL.
+- Giao tiếp Client-Server qua REST API JSON.
+- Cập nhật realtime qua WebSocket.
 
-## Cau hinh CLIENT chay tu may khac trong LAN
+## 5. Design Pattern
 
-setx API_BASE_URL "http://SERVER_IP:8080/api"
-setx WS_URL "ws://SERVER_IP:8081"
+- Singleton: AuctionManager, ApiClient, RealtimeClient.
+- Factory Method: ItemFactory và các ItemCreator.
+- Observer: AuctionNotifier, AuctionObserver, RealtimeServer.
+- Strategy: BidStrategy, NormalBidStrategy, AutoBidStrategy.
 
-## Luu y
+## 6. Công nghệ sử dụng
 
-- Khong commit application.properties that neu file do chua mat khau local.
-- Chi commit file mau application.properties.example.
-- Client khong duoc truy cap database truc tiep.
-- Database chi duoc truy cap tu Server.
+- Java 21
+- JavaFX 21
+- Maven
+- MySQL
+- JUnit 5
+- Mockito
+- GitHub Actions
+
+## 7. Cách chạy database
+
+Tạo database:
+
+```sql
+CREATE DATABASE auction_db;
+USE auction_db;

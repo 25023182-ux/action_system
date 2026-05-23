@@ -2,6 +2,7 @@ package controller;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -16,15 +17,21 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.*;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.TilePane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import model.AuctionModel;
 import model.UserModel;
 import service.ApiClient;
 import service.ClientAuctionService;
+import service.RealtimeClient;
 import util.AlertUtil;
 import util.LocalImageStore;
+import util.WindowUtil;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -43,6 +50,7 @@ public class ClientAuctionController {
     private static final int WINDOW_HEIGHT = 760;
     private static final int AUTO_REFRESH_MILLIS = 30000;
     private static final String STYLE_CSS = "/css/style.css";
+    private static final String REALTIME_LISTENER_KEY = "home-auction-list";
 
     private static final String FILTER_ALL = "Tất cả";
     private static final String FILTER_OPEN = "Sắp mở";
@@ -52,6 +60,16 @@ public class ClientAuctionController {
     private static final String FILTER_PAID = "Đã thanh toán";
     private static final String FILTER_COMPLETED = "Hoàn tất";
     private static final String FILTER_CANCELED = "Đã hủy";
+
+    private static final String CATEGORY_ALL = "Tất cả loại";
+    private static final String CATEGORY_ELECTRONICS = "ELECTRONICS";
+    private static final String CATEGORY_VEHICLE = "VEHICLE";
+    private static final String CATEGORY_ART = "ART";
+
+    private static final String SORT_NEWEST = "Mới nhất";
+    private static final String SORT_ENDING_SOON = "Sắp kết thúc";
+    private static final String SORT_PRICE_ASC = "Giá tăng dần";
+    private static final String SORT_PRICE_DESC = "Giá giảm dần";
 
     @FXML private TextField searchField;
     @FXML private ComboBox<String> statusFilter;
@@ -77,15 +95,6 @@ public class ClientAuctionController {
     @FXML private HBox authBox;
     @FXML private VBox userBox;
 
-    private static final String CATEGORY_ALL = "Tất cả loại";
-    private static final String CATEGORY_ELECTRONICS = "ELECTRONICS";
-    private static final String CATEGORY_VEHICLE = "VEHICLE";
-    private static final String CATEGORY_ART = "ART";
-    private static final String SORT_NEWEST = "Mới nhất";
-    private static final String SORT_ENDING_SOON = "Sắp kết thúc";
-    private static final String SORT_PRICE_ASC = "Giá tăng dần";
-    private static final String SORT_PRICE_DESC = "Giá giảm dần";
-
     private final ClientAuctionService auctionService = new ClientAuctionService();
     private final ObservableList<AuctionModel> allAuctions = FXCollections.observableArrayList();
 
@@ -100,6 +109,7 @@ public class ClientAuctionController {
     public void initialize() {
         setupUserInfo();
         setupFilter();
+        setupRealtimeListRefresh();
         loadAuctions(false);
         startAutoRefresh();
     }
@@ -133,14 +143,12 @@ public class ClientAuctionController {
     }
 
     private void setupFilter() {
-
         categoryFilter.setItems(FXCollections.observableArrayList(
                 CATEGORY_ALL,
                 CATEGORY_ELECTRONICS,
                 CATEGORY_VEHICLE,
                 CATEGORY_ART
         ));
-
         categoryFilter.setValue(CATEGORY_ALL);
 
         statusFilter.setItems(FXCollections.observableArrayList(
@@ -153,7 +161,6 @@ public class ClientAuctionController {
                 FILTER_COMPLETED,
                 FILTER_CANCELED
         ));
-
         statusFilter.setValue(FILTER_ALL);
 
         sortFilter.setItems(FXCollections.observableArrayList(
@@ -162,30 +169,27 @@ public class ClientAuctionController {
                 SORT_PRICE_ASC,
                 SORT_PRICE_DESC
         ));
-
         sortFilter.setValue(SORT_NEWEST);
 
-        sortFilter.valueProperty().addListener((obs, oldValue, newValue) ->
-                applyFilters()
-        );
+        sortFilter.valueProperty().addListener((obs, oldValue, newValue) -> applyFilters());
 
         setActiveNav(homeNavButton);
 
-        searchField.textProperty().addListener((obs, oldText, newText) ->
-                applyFilters()
-        );
+        searchField.textProperty().addListener((obs, oldText, newText) -> applyFilters());
 
-        categoryFilter.valueProperty().addListener((obs, oldValue, newValue) ->
-                applyFilters()
-        );
+        categoryFilter.valueProperty().addListener((obs, oldValue, newValue) -> applyFilters());
 
         statusFilter.valueProperty().addListener((obs, oldValue, newValue) -> {
             syncNavWithFilter(newValue);
             applyFilters();
         });
     }
+
     private void startAutoRefresh() {
-        stopAutoRefresh();
+        if (autoRefreshTimeline != null) {
+            autoRefreshTimeline.stop();
+            autoRefreshTimeline = null;
+        }
 
         autoRefreshTimeline = new Timeline(
                 new KeyFrame(Duration.millis(AUTO_REFRESH_MILLIS), e -> loadAuctions(true))
@@ -199,6 +203,24 @@ public class ClientAuctionController {
             autoRefreshTimeline.stop();
             autoRefreshTimeline = null;
         }
+
+        cleanupRealtimeListRefresh();
+    }
+
+    private void setupRealtimeListRefresh() {
+        RealtimeClient realtimeClient = RealtimeClient.getInstance();
+
+        if (!realtimeClient.isConnected()) {
+            realtimeClient.connect();
+        }
+
+        realtimeClient.addAuctionEventListener(REALTIME_LISTENER_KEY, message -> {
+            if (message == null || message.isBlank()) {
+                return;
+            }
+
+            Platform.runLater(() -> loadAuctions(true));
+        });
     }
 
     @FXML
@@ -277,6 +299,7 @@ public class ClientAuctionController {
             showError("Không thể mở lịch sử đặt giá", readableError(e));
         }
     }
+
     @FXML
     private void handleWallet() {
         try {
@@ -293,7 +316,6 @@ public class ClientAuctionController {
             showError("Không thể mở ví", readableError(e));
         }
     }
-
 
     @FXML
     private void handleSellerDashboard() {
@@ -334,8 +356,8 @@ public class ClientAuctionController {
             navigateTo("/fxml/login.fxml", "Đăng nhập");
         }
     }
-    private boolean confirmBecomeSeller() throws Exception {
 
+    private boolean confirmBecomeSeller() throws Exception {
         boolean confirmed = AlertUtil.showConfirm(
                 "Bật quyền Seller",
                 "Tài khoản này hiện là Bidder. Bạn có muốn bật thêm quyền Seller để đăng sản phẩm không?",
@@ -350,12 +372,10 @@ public class ClientAuctionController {
                 .becomeSeller(SessionContext.getCurrentUser().getId());
 
         SessionContext.setCurrentUser(updated);
-
         setupUserInfo();
 
         return true;
     }
-
 
     private void loadAuctions(boolean silent) {
         if (refreshing) {
@@ -418,7 +438,6 @@ public class ClientAuctionController {
     }
 
     private void applyFilters() {
-
         String keyword = searchField.getText() == null
                 ? ""
                 : searchField.getText().trim().toLowerCase();
@@ -430,6 +449,7 @@ public class ClientAuctionController {
         String filter = statusFilter.getValue() == null
                 ? FILTER_ALL
                 : statusFilter.getValue();
+
         String sort = sortFilter.getValue() == null
                 ? SORT_NEWEST
                 : sortFilter.getValue();
@@ -439,6 +459,7 @@ public class ClientAuctionController {
                 .filter(a -> matchCategory(a, category))
                 .filter(a -> matchStatus(a, filter))
                 .collect(Collectors.toList());
+
         sortAuctions(filtered, sort);
 
         resultCountLabel.setText(
@@ -465,7 +486,6 @@ public class ClientAuctionController {
     }
 
     private boolean matchCategory(AuctionModel auction, String category) {
-
         if (CATEGORY_ALL.equals(category)) {
             return true;
         }
@@ -489,6 +509,7 @@ public class ClientAuctionController {
             default -> true;
         };
     }
+
     private void sortAuctions(List<AuctionModel> auctions, String sort) {
         if (auctions == null || auctions.size() <= 1) {
             return;
@@ -752,7 +773,7 @@ public class ClientAuctionController {
         String path = rawPath.trim();
 
         try {
-            if (path.toLowerCase().endsWith(".webp")) {
+            if (path.toLowerCase(Locale.ROOT).endsWith(".webp")) {
                 System.err.println("[IMAGE] JavaFX không hỗ trợ ổn định WEBP, bỏ qua: " + path);
                 return null;
             }
@@ -833,7 +854,7 @@ public class ClientAuctionController {
     }
 
     private String defaultImage(String itemName, String itemType) {
-        String text = (safe(itemName) + " " + safe(itemType)).toLowerCase();
+        String text = (safe(itemName) + " " + safe(itemType)).toLowerCase(Locale.ROOT);
 
         if (text.contains("iphone") || text.contains("điện thoại")) return "/images/auctions/iphone.jpg";
         if (text.contains("macbook") || text.contains("laptop")) return "/images/auctions/macbook.jpg";
@@ -915,7 +936,7 @@ public class ClientAuctionController {
     }
 
     private String pickIcon(String title) {
-        String text = safe(title).toLowerCase();
+        String text = safe(title).toLowerCase(Locale.ROOT);
 
         if (text.contains("iphone") || text.contains("điện thoại")) return "📱";
         if (text.contains("macbook") || text.contains("laptop")) return "💻";
@@ -928,7 +949,7 @@ public class ClientAuctionController {
     }
 
     private String pickMediaStyle(String title) {
-        String text = safe(title).toLowerCase();
+        String text = safe(title).toLowerCase(Locale.ROOT);
 
         if (text.contains("iphone")) return "media-gradient-violet";
         if (text.contains("macbook")) return "media-gradient-blue";
@@ -980,13 +1001,15 @@ public class ClientAuctionController {
         stage.setTitle("AuctionHub - " + title);
         stage.setScene(scene);
         stage.show();
+        WindowUtil.fitToScreen(stage);
     }
 
     private String status(AuctionModel auction) {
         return auction == null || auction.getStatus() == null
                 ? ""
-                : auction.getStatus().trim().toUpperCase();
+                : auction.getStatus().trim().toUpperCase(Locale.ROOT);
     }
+
     private boolean isTerminalStatus(String status) {
         return List.of(
                 "FINISHED",
@@ -1003,6 +1026,7 @@ public class ClientAuctionController {
                 "COMPLETED"
         ).contains(status);
     }
+
     private LocalDateTime parseTime(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;
@@ -1035,5 +1059,9 @@ public class ClientAuctionController {
 
     private void showError(String title, String message) {
         AlertUtil.showError(title, message);
+    }
+
+    private void cleanupRealtimeListRefresh() {
+        RealtimeClient.getInstance().removeAuctionEventListener(REALTIME_LISTENER_KEY);
     }
 }

@@ -1,4 +1,13 @@
 -- =============================================
+-- SCHEMA: Hệ thống đấu giá trực tuyến
+-- =============================================
+-- Lưu ý:
+-- 1. Chạy file này sau khi đã CREATE DATABASE auction_db
+-- 2. Nên dùng charset utf8mb4 cho database
+-- =============================================
+
+
+-- =============================================
 -- BẢNG USERS
 -- Lưu thông tin tài khoản người dùng
 -- =============================================
@@ -49,6 +58,7 @@ CREATE TABLE IF NOT EXISTS user_roles (
 -- =============================================
 -- BẢNG ITEMS
 -- Lưu thông tin sản phẩm được đăng bán
+-- image_url có thể NULL, nếu không có ảnh thì client dùng ảnh mặc định
 -- =============================================
 CREATE TABLE IF NOT EXISTS items (
                                      id                VARCHAR(36) PRIMARY KEY,
@@ -63,11 +73,10 @@ CREATE TABLE IF NOT EXISTS items (
     -- Người bán sản phẩm
     seller_id         VARCHAR(36) NOT NULL,
 
-    item_type         ENUM(
-                              'ELECTRONICS',
-                              'ART',
-                              'VEHICLE'
-                          ) NOT NULL,
+    item_type         ENUM('ELECTRONICS','ART','VEHICLE') NOT NULL,
+
+    -- Ảnh sản phẩm, có thể để trống
+    image_url         VARCHAR(500) NULL,
 
     created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -85,36 +94,34 @@ CREATE TABLE IF NOT EXISTS items (
 -- Lưu thông tin phiên đấu giá
 -- =============================================
 CREATE TABLE IF NOT EXISTS auctions (
-                                        id                  VARCHAR(36) PRIMARY KEY,
+                                        id                        VARCHAR(36) PRIMARY KEY,
 
     -- Sản phẩm được đấu giá
-    item_id             VARCHAR(36) NOT NULL UNIQUE,
+    item_id                   VARCHAR(36) NOT NULL UNIQUE,
 
     -- Người tạo phiên đấu giá
-    seller_id           VARCHAR(36) NOT NULL,
+    seller_id                 VARCHAR(36) NOT NULL,
 
     -- Giá hiện tại cao nhất
-    current_price       DECIMAL(15,2) NOT NULL,
+    current_price             DECIMAL(15,2) NOT NULL,
 
     -- Người đang dẫn đầu phiên đấu giá
-    current_winner_id   VARCHAR(36) DEFAULT NULL,
+    current_winner_id         VARCHAR(36) DEFAULT NULL,
 
-    start_time          DATETIME NOT NULL,
+    start_time                DATETIME NOT NULL,
 
-    end_time            DATETIME NOT NULL,
+    end_time                  DATETIME NOT NULL,
+
+    -- Số lần đã gia hạn do anti-sniping
+    anti_sniping_extensions   INT NOT NULL DEFAULT 0,
 
     -- Trạng thái phiên đấu giá
-    status ENUM(
-                   'OPEN',
-                   'RUNNING',
-                   'FINISHED',
-                   'PAID',
-                   'CANCELED'
-               ) NOT NULL DEFAULT 'OPEN',
+    status                    ENUM('OPEN','RUNNING','FINISHED','PAID','COMPLETED','CANCELED')
+    NOT NULL DEFAULT 'OPEN',
 
-    created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at                DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    updated_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at                DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
     ON UPDATE CURRENT_TIMESTAMP,
 
     FOREIGN KEY (item_id)
@@ -190,7 +197,7 @@ CREATE TABLE IF NOT EXISTS auto_bids (
 -- =============================================
 -- BẢNG WALLET_TRANSACTIONS
 -- Lưu lịch sử giao dịch ví:
--- nạp tiền, khóa tiền, mở khóa, thanh toán
+-- nạp tiền, khóa tiền, mở khóa, thanh toán, chuyển tiền cho seller
 -- =============================================
 CREATE TABLE IF NOT EXISTS wallet_transactions (
                                                    id                  VARCHAR(36) PRIMARY KEY,
@@ -199,12 +206,7 @@ CREATE TABLE IF NOT EXISTS wallet_transactions (
     user_id             VARCHAR(36) NOT NULL,
 
     -- Loại giao dịch
-    type ENUM(
-                 'DEPOSIT',
-                 'LOCK',
-                 'UNLOCK',
-                 'PAYMENT'
-             ) NOT NULL,
+    type                ENUM('DEPOSIT','LOCK','UNLOCK','PAYMENT','RELEASE') NOT NULL,
 
     -- Số tiền thay đổi
     amount              DECIMAL(15,2) NOT NULL,

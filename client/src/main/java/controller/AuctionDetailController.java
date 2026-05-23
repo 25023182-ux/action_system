@@ -25,6 +25,7 @@ import service.ClientAuctionService;
 import service.RealtimeClient;
 import util.AlertUtil;
 import util.LocalImageStore;
+import util.WindowUtil;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -486,7 +487,7 @@ public class AuctionDetailController {
     }
 
     private String pickDefaultImagePath(String itemName, String itemType) {
-        String text = (safe(itemName, "") + " " + safe(itemType, "")).toLowerCase();
+        String text = (safe(itemName, "") + " " + safe(itemType, "")).toLowerCase(Locale.ROOT);
 
         if (text.contains("iphone") || text.contains("phone") || text.contains("điện thoại")) {
             return "/images/auctions/iphone.jpg";
@@ -569,6 +570,7 @@ public class AuctionDetailController {
 
             bidAmountField.clear();
             setRealtimeText("Đặt giá thành công. Dữ liệu đã được đồng bộ.");
+            AlertUtil.showSuccess("Đặt giá thành công.");
         } catch (Exception e) {
             showError("Đặt giá thất bại", readableError(e));
             refreshAuctionFromServer();
@@ -913,6 +915,7 @@ public class AuctionDetailController {
         stage.setTitle("AuctionHub - " + title);
         stage.setScene(scene);
         stage.show();
+        WindowUtil.fitToScreen(stage);
     }
 
     private void addStylesheet(Scene scene) {
@@ -1077,7 +1080,7 @@ public class AuctionDetailController {
             }
         }
 
-        return switch (status.trim().toUpperCase()) {
+        return switch (status.trim().toUpperCase(Locale.ROOT)) {
             case "RUNNING" -> "Đang diễn ra";
             case "FINISHED", "ENDED" -> "Đã kết thúc";
             case "PAID" -> "Đã thanh toán";
@@ -1088,7 +1091,7 @@ public class AuctionDetailController {
     }
 
     private String pickIcon(String itemName, String itemType) {
-        String text = (safe(itemName, "") + " " + safe(itemType, "")).toLowerCase();
+        String text = (safe(itemName, "") + " " + safe(itemType, "")).toLowerCase(Locale.ROOT);
 
         if (text.contains("iphone") || text.contains("phone") || text.contains("điện thoại")) {
             return "📱";

@@ -15,6 +15,7 @@ import java.util.logging.Logger;
 public class AntiSnipingService {
 
     private static final Logger logger = Logger.getLogger(AntiSnipingService.class.getName());
+    private static final int MAX_EXTENSIONS = 10;
     private final AuctionManager auctionManager;
 
     public AntiSnipingService() {
@@ -32,6 +33,15 @@ public class AntiSnipingService {
     public boolean checkAndExtend(Auction auction, long thresholdSec, long extensionSec) {
         if (auction == null) return false;
         if (auction.getStatus() != AuctionStatus.RUNNING) return false;
+        if (auction.getAntiSnipingExtensions() >= MAX_EXTENSIONS) {
+            logger.info(
+                    "[AntiSniping] Auction "
+                            + auction.getId()
+                            + " đã đạt giới hạn gia hạn."
+            );
+
+            return false;
+        }
 
         long secondsLeft = ChronoUnit.SECONDS.between(LocalDateTime.now(), auction.getEndTime());
         if (secondsLeft <= 0 || secondsLeft > thresholdSec) return false;

@@ -10,16 +10,16 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-
 import model.AuctionModel;
 import model.BidModel;
 import service.ClientBiddingService;
 import service.RealtimeClient;
 import util.AlertUtil;
+import util.WindowUtil;
 
+import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -28,6 +28,10 @@ import java.util.List;
 import java.util.Locale;
 
 public class ClientBidController {
+
+    private static final int WINDOW_WIDTH = 1200;
+    private static final int WINDOW_HEIGHT = 760;
+    private static final String STYLE_CSS = "/css/style.css";
 
     @FXML private Label lblItemName;
     @FXML private Label lblCurrentPrice;
@@ -99,7 +103,7 @@ public class ClientBidController {
 
             renderBidHistory(history);
         } catch (Exception e) {
-            AlertUtil.showError("Load Error", e.getMessage());
+            AlertUtil.showError("Lỗi tải dữ liệu", readableError(e));
         }
     }
 
@@ -167,6 +171,7 @@ public class ClientBidController {
             }
             return;
         }
+
         String raw = bidAmountField.getText() == null ? "" : bidAmountField.getText().trim();
 
         if (raw.isEmpty()) {
@@ -189,11 +194,12 @@ public class ClientBidController {
             );
 
             bidAmountField.clear();
+            AlertUtil.showSuccess("Đặt giá thành công.");
             refresh();
         } catch (NumberFormatException e) {
             AlertUtil.showError("Dữ liệu không hợp lệ", "Vui lòng nhập số tiền hợp lệ.");
         } catch (Exception e) {
-            AlertUtil.showError("Đặt giá thất bại", e.getMessage());
+            AlertUtil.showError("Đặt giá thất bại", readableError(e));
         }
     }
 
@@ -208,6 +214,7 @@ public class ClientBidController {
 
             return;
         }
+
         String rawMaxBid = maxBidField.getText() == null ? "" : maxBidField.getText().trim();
         String rawIncrement = incrementField.getText() == null ? "" : incrementField.getText().trim();
 
@@ -244,7 +251,7 @@ public class ClientBidController {
         } catch (NumberFormatException e) {
             AlertUtil.showError("Dữ liệu không hợp lệ", "Vui lòng nhập số hợp lệ cho Auto-Bid.");
         } catch (Exception e) {
-            AlertUtil.showError("Auto-Bid thất bại", e.getMessage());
+            AlertUtil.showError("Auto-Bid thất bại", readableError(e));
         }
     }
 
@@ -254,25 +261,13 @@ public class ClientBidController {
             RealtimeClient.getInstance().removeBidUpdateListener(auction.getId());
         }
 
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/auction-detail.fxml"));
-        loader.setCharset(java.nio.charset.StandardCharsets.UTF_8);
-
+        FXMLLoader loader = createLoader("/fxml/auction-detail.fxml");
         Parent root = loader.load();
 
         AuctionDetailController controller = loader.getController();
         controller.setAuction(auction);
 
-        Scene scene = new Scene(root, 1200, 700);
-
-        var css = getClass().getResource("/css/style.css");
-        if (css != null) {
-            scene.getStylesheets().add(css.toExternalForm());
-        }
-
-        Stage stage = (Stage) lblItemName.getScene().getWindow();
-        stage.setTitle("AuctionHub - Chi tiết phiên đấu giá");
-        stage.setScene(scene);
-        stage.show();
+        applyScene(root, "Chi tiết phiên đấu giá");
     }
 
     @FXML
@@ -283,36 +278,51 @@ public class ClientBidController {
         }
 
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/bid-chart.fxml"));
+            FXMLLoader loader = createLoader("/fxml/bid-chart.fxml");
             Parent root = loader.load();
 
             BidChartController controller = loader.getController();
             controller.setAuction(auction);
 
-            Scene scene = new Scene(root, 1000, 600);
-
-            var css = getClass().getResource("/css/style.css");
-            if (css != null) {
-                scene.getStylesheets().add(css.toExternalForm());
-            }
-
-            Stage stage = (Stage) lblItemName.getScene().getWindow();
-            stage.setTitle("AuctionHub - Biểu đồ giá");
-            stage.setScene(scene);
-            stage.show();
+            applyScene(root, "Biểu đồ giá");
         } catch (Exception e) {
-            AlertUtil.showError("Biểu đồ giá", "Không thể mở biểu đồ: " + e.getMessage());
+            AlertUtil.showError("Biểu đồ giá", "Không thể mở biểu đồ: " + readableError(e));
         }
+    }
+
+    private FXMLLoader createLoader(String fxmlPath) {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+        loader.setCharset(StandardCharsets.UTF_8);
+        return loader;
+    }
+
+    private void applyScene(Parent root, String title) {
+        Scene scene = new Scene(root, WINDOW_WIDTH, WINDOW_HEIGHT);
+
+        var css = getClass().getResource(STYLE_CSS);
+        if (css != null) {
+            scene.getStylesheets().add(css.toExternalForm());
+        }
+
+        Stage stage = (Stage) lblItemName.getScene().getWindow();
+        stage.setTitle("AuctionHub - " + title);
+        stage.setScene(scene);
+        stage.show();
+        WindowUtil.fitToScreen(stage);
     }
 
     private double parseMoney(String raw) {
         String normalized = raw
                 .replace("VND", "")
+                .replace("vnd", "")
                 .replace("vnđ", "")
                 .replace("VNĐ", "")
+                .replace("đ", "")
+                .replace("Đ", "")
                 .replace("₫", "")
                 .replace(".", "")
                 .replace(",", "")
+                .replace(" ", "")
                 .trim();
 
         return Double.parseDouble(normalized);
@@ -337,26 +347,27 @@ public class ClientBidController {
     private String safe(String value, String fallback) {
         return value == null || value.isBlank() ? fallback : value;
     }
+
     private void handleBackToLogin() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/login.fxml"));
-            loader.setCharset(java.nio.charset.StandardCharsets.UTF_8);
-
+            FXMLLoader loader = createLoader("/fxml/login.fxml");
             Parent root = loader.load();
 
-            Scene scene = new Scene(root, 1200, 700);
-
-            var css = getClass().getResource("/css/style.css");
-            if (css != null) {
-                scene.getStylesheets().add(css.toExternalForm());
-            }
-
-            Stage stage = (Stage) lblItemName.getScene().getWindow();
-            stage.setTitle("AuctionHub - Đăng nhập");
-            stage.setScene(scene);
-            stage.show();
+            applyScene(root, "Đăng nhập");
         } catch (Exception e) {
-            AlertUtil.showError("Điều hướng thất bại", e.getMessage());
+            AlertUtil.showError("Điều hướng thất bại", readableError(e));
         }
+    }
+
+    private String readableError(Exception e) {
+        if (e == null) {
+            return "Có lỗi xảy ra.";
+        }
+
+        if (e.getMessage() != null && !e.getMessage().isBlank()) {
+            return e.getMessage();
+        }
+
+        return "Có lỗi xảy ra.";
     }
 }

@@ -16,6 +16,7 @@ import javafx.stage.Stage;
 import model.AuctionModel;
 import service.ApiClient;
 import util.AlertUtil;
+import util.WindowUtil;
 
 import java.nio.charset.StandardCharsets;
 import java.text.NumberFormat;
@@ -100,6 +101,7 @@ public class BidHistoryController {
 
         loadBidHistory();
     }
+
     public void setGuestHistory() {
         this.currentUserId = null;
         this.auction = null;
@@ -163,6 +165,7 @@ public class BidHistoryController {
             stage.setTitle("AuctionHub - Chi tiết phiên đấu giá");
             stage.setScene(scene);
             stage.show();
+            WindowUtil.fitToScreen(stage);
         } catch (Exception e) {
             showError("Không thể quay lại phiên đấu giá", readableError(e));
         }
@@ -180,6 +183,7 @@ public class BidHistoryController {
             stage.setTitle("AuctionHub - Trang chủ");
             stage.setScene(scene);
             stage.show();
+            WindowUtil.fitToScreen(stage);
         } catch (Exception e) {
             showError("Không thể quay lại", readableError(e));
         }
@@ -193,6 +197,7 @@ public class BidHistoryController {
 
     private void addStylesheet(Scene scene) {
         var css = getClass().getResource(STYLE_CSS);
+
         if (css != null) {
             scene.getStylesheets().add(css.toExternalForm());
         }
@@ -334,6 +339,7 @@ public class BidHistoryController {
 
         for (String field : fields) {
             JsonNode value = node.get(field);
+
             if (value != null && !value.isNull()) {
                 return value.asText();
             }
@@ -378,7 +384,7 @@ public class BidHistoryController {
             return "Không xác định";
         }
 
-        return switch (status.trim().toUpperCase()) {
+        return switch (status.trim().toUpperCase(Locale.ROOT)) {
             case "LIVE", "RUNNING" -> "Đang diễn ra";
             case "OPEN", "UPCOMING" -> "Sắp mở";
             case "ENDED", "FINISHED" -> "Đã kết thúc";
@@ -393,7 +399,7 @@ public class BidHistoryController {
             return "Hợp lệ";
         }
 
-        String normalized = status.trim().toUpperCase();
+        String normalized = status.trim().toUpperCase(Locale.ROOT);
 
         return switch (normalized) {
             case "VALID", "ACCEPTED", "SUCCESS", "OK" -> "Hợp lệ";

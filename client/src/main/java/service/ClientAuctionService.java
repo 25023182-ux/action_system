@@ -76,6 +76,7 @@ public class ClientAuctionService {
     }
 
     public void updateAuction(String id,
+                              String sellerId,
                               String itemName,
                               String description,
                               double startPrice,
@@ -86,6 +87,7 @@ public class ClientAuctionService {
         Map<String, Object> bodyMap = new LinkedHashMap<>();
         bodyMap.put("itemName", itemName);
         bodyMap.put("description", description);
+        bodyMap.put("sellerId", sellerId);
         bodyMap.put("startPrice", startPrice);
         bodyMap.put("itemType", itemType);
         bodyMap.put("startingPrice", startPrice);
@@ -100,12 +102,11 @@ public class ClientAuctionService {
         api.put("/auctions/" + id, mapper.writeValueAsString(bodyMap));
     }
 
-    public void deleteAuction(String id) throws Exception {
-        api.delete("/auctions/" + id);
+    public void deleteAuction(String id, String sellerId) throws Exception {
+        api.delete("/auctions/" + id + "?sellerId=" + sellerId);
     }
-
-    public void cancelAuction(String id) throws Exception {
-        api.post("/auctions/" + id + "/cancel", "{}");
+    public void cancelAuction(String id, String adminId) throws Exception {
+        api.post("/auctions/" + id + "/cancel?adminId=" + adminId, "{}");
     }
     public AuctionModel payAuction(String auctionId, String payerId) throws Exception {
         String response = api.payAuction(auctionId, payerId);

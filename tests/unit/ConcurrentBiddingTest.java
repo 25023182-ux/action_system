@@ -55,7 +55,7 @@ class ConcurrentBiddingTest {
         executor.shutdown();
         executor.awaitTermination(5, TimeUnit.SECONDS);
 
-        // GiÃ¡ hiá»‡n táº¡i pháº£i lÃ  giÃ¡ cao nháº¥t Ä‘Ã£ Ä‘Æ°á»£c Ä‘áº·t thÃ nh cÃ´ng
+        // Giá hiện tại phải là giá cao nhất đã được đặt thành công
         assertTrue(auction.getCurrentPrice() >= 110.0);
         assertNotNull(auction.getCurrentWinnerId());
         System.out.println("Final price: " + auction.getCurrentPrice()

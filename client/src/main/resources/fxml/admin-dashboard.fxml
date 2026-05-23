@@ -1,63 +1,290 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.layout.*?>
+
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
-<?import javafx.geometry.*?>
+<?import javafx.scene.layout.*?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="controller.ClientAdminController"
-            styleClass="scene-bg"
-            prefWidth="1200" prefHeight="750">
+            styleClass="admin-root"
+            prefWidth="1200"
+            prefHeight="750">
 
-    <top>
-        <HBox styleClass="topbar" alignment="CENTER_LEFT" spacing="16">
-            <Label text="Admin Dashboard" styleClass="topbar-title"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Button text="Refresh" styleClass="btn-secondary" onAction="#handleRefresh"/>
-        </HBox>
-    </top>
+    <left>
+        <VBox styleClass="admin-sidebar" spacing="14" prefWidth="250">
+            <padding>
+                <Insets top="28" right="18" bottom="24" left="18"/>
+            </padding>
+
+            <VBox spacing="4">
+                <Label text="AuctionHub" styleClass="admin-brand-title"/>
+                <Label text="ADMIN PANEL" styleClass="admin-brand-subtitle"/>
+            </VBox>
+
+            <Separator styleClass="admin-sidebar-separator"/>
+
+            <Button fx:id="dashboardNavButton"
+                    text="Dashboard"
+                    styleClass="admin-nav-button-active"
+                    onAction="#handleShowDashboard"/>
+
+            <Button fx:id="usersNavButton"
+                    text="Users"
+                    styleClass="admin-nav-button"
+                    onAction="#handleShowUsers"/>
+
+            <Button fx:id="auctionsNavButton"
+                    text="Auctions"
+                    styleClass="admin-nav-button"
+                    onAction="#handleShowAuctions"/>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Button text="Đăng xuất"
+                    styleClass="admin-logout-button"
+                    onAction="#handleLogout"/>
+        </VBox>
+    </left>
 
     <center>
-        <TabPane tabClosingPolicy="UNAVAILABLE" padding="24">
+        <VBox spacing="22" styleClass="admin-main">
+            <padding>
+                <Insets top="26" right="28" bottom="28" left="28"/>
+            </padding>
 
-            <!-- USERS TAB -->
-            <Tab text="Users">
-                <VBox spacing="12" padding="16">
-                    <TableView fx:id="usersTable" VBox.vgrow="ALWAYS" prefHeight="560">
-                        <columns>
-                            <TableColumn fx:id="colUsername" text="Username" prefWidth="240"/>
-                            <TableColumn fx:id="colEmail"    text="Email"    prefWidth="300"/>
-                            <TableColumn fx:id="colRole"     text="Role"     prefWidth="140"/>
-                        </columns>
-                        <placeholder>
-                            <Label text="No users." styleClass="label-muted"/>
-                        </placeholder>
-                    </TableView>
-                    <HBox spacing="12" alignment="CENTER_RIGHT">
-                        <Button text="Delete User" styleClass="btn-danger"
+            <HBox alignment="CENTER_LEFT" spacing="16">
+                <VBox spacing="4">
+                    <Label text="Admin Dashboard" styleClass="admin-page-title"/>
+                    <Label text="Quản lý hệ thống, người dùng và các phiên đấu giá trong AuctionHub."
+                           styleClass="admin-page-subtitle"/>
+                </VBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Button text="Refresh"
+                        styleClass="admin-refresh-button"
+                        onAction="#handleRefresh"/>
+            </HBox>
+
+            <StackPane VBox.vgrow="ALWAYS">
+
+                <VBox fx:id="dashboardPage" spacing="18">
+                    <HBox spacing="16">
+                        <VBox styleClass="admin-stat-card" HBox.hgrow="ALWAYS">
+                            <Label text="Tổng người dùng" styleClass="admin-stat-title"/>
+                            <Label fx:id="totalUsersLabel" text="0" styleClass="admin-stat-value"/>
+                            <Label text="Tất cả tài khoản trong hệ thống" styleClass="admin-stat-note"/>
+                        </VBox>
+
+                        <VBox styleClass="admin-stat-card" HBox.hgrow="ALWAYS">
+                            <Label text="Đang hoạt động" styleClass="admin-stat-title"/>
+                            <Label fx:id="activeUsersLabel" text="0" styleClass="admin-stat-value"/>
+                            <Label text="Tài khoản chưa bị vô hiệu hóa" styleClass="admin-stat-note"/>
+                        </VBox>
+
+                        <VBox styleClass="admin-stat-card" HBox.hgrow="ALWAYS">
+                            <Label text="Tổng phiên" styleClass="admin-stat-title"/>
+                            <Label fx:id="totalAuctionsLabel" text="0" styleClass="admin-stat-value"/>
+                            <Label text="Tất cả phiên đấu giá" styleClass="admin-stat-note"/>
+                        </VBox>
+
+                        <VBox styleClass="admin-stat-card" HBox.hgrow="ALWAYS">
+                            <Label text="Đang diễn ra" styleClass="admin-stat-title"/>
+                            <Label fx:id="runningAuctionsLabel" text="0" styleClass="admin-stat-value"/>
+                            <Label text="Phiên có trạng thái RUNNING" styleClass="admin-stat-note"/>
+                        </VBox>
+
+                        <VBox styleClass="admin-stat-card" HBox.hgrow="ALWAYS">
+                            <Label text="Đã xử lý" styleClass="admin-stat-title"/>
+                            <Label fx:id="finishedAuctionsLabel" text="0" styleClass="admin-stat-value"/>
+                            <Label text="FINISHED / PAID / COMPLETED / CANCELED" styleClass="admin-stat-note"/>
+                        </VBox>
+                    </HBox>
+
+                    <HBox spacing="18">
+                        <VBox styleClass="admin-content-card" spacing="12" HBox.hgrow="ALWAYS">
+                            <padding>
+                                <Insets top="18" right="18" bottom="18" left="18"/>
+                            </padding>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <VBox spacing="3">
+                                    <Label text="Người dùng gần đây"
+                                           styleClass="admin-section-title"/>
+                                    <Label text="Danh sách tài khoản mới nhất trong hệ thống."
+                                           styleClass="admin-section-subtitle"/>
+                                </VBox>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button text="Xem Users"
+                                        styleClass="admin-refresh-button"
+                                        onAction="#handleShowUsers"/>
+                            </HBox>
+
+                            <TableView fx:id="recentUsersTable"
+                                       prefHeight="300"
+                                       VBox.vgrow="ALWAYS"
+                                       styleClass="admin-table">
+                                <columns>
+                                    <TableColumn fx:id="colRecentUsername"
+                                                 text="Username"
+                                                 prefWidth="170"/>
+                                    <TableColumn fx:id="colRecentEmail"
+                                                 text="Email"
+                                                 prefWidth="230"/>
+                                    <TableColumn fx:id="colRecentRole"
+                                                 text="Role"
+                                                 prefWidth="110"/>
+                                </columns>
+
+                                <placeholder>
+                                    <Label text="Chưa có người dùng."
+                                           styleClass="admin-empty-text"/>
+                                </placeholder>
+                            </TableView>
+                        </VBox>
+
+                        <VBox styleClass="admin-content-card" spacing="12" HBox.hgrow="ALWAYS">
+                            <padding>
+                                <Insets top="18" right="18" bottom="18" left="18"/>
+                            </padding>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <VBox spacing="3">
+                                    <Label text="Phiên đấu giá gần đây"
+                                           styleClass="admin-section-title"/>
+                                    <Label text="Theo dõi nhanh các phiên mới nhất."
+                                           styleClass="admin-section-subtitle"/>
+                                </VBox>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button text="Xem Auctions"
+                                        styleClass="admin-refresh-button"
+                                        onAction="#handleShowAuctions"/>
+                            </HBox>
+
+                            <TableView fx:id="recentAuctionsTable"
+                                       prefHeight="300"
+                                       VBox.vgrow="ALWAYS"
+                                       styleClass="admin-table">
+                                <columns>
+                                    <TableColumn fx:id="colRecentItem"
+                                                 text="Sản phẩm"
+                                                 prefWidth="230"/>
+                                    <TableColumn fx:id="colRecentStatus"
+                                                 text="Trạng thái"
+                                                 prefWidth="120"/>
+                                    <TableColumn fx:id="colRecentPrice"
+                                                 text="Giá hiện tại"
+                                                 prefWidth="130"/>
+                                </columns>
+
+                                <placeholder>
+                                    <Label text="Chưa có phiên đấu giá."
+                                           styleClass="admin-empty-text"/>
+                                </placeholder>
+                            </TableView>
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+                <VBox fx:id="usersPage"
+                      spacing="14"
+                      styleClass="admin-content-card">
+                    <padding>
+                        <Insets top="18" right="18" bottom="18" left="18"/>
+                    </padding>
+
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <VBox spacing="3">
+                            <Label text="Quản lý người dùng" styleClass="admin-section-title"/>
+                            <Label text="Xem danh sách tài khoản và vô hiệu hóa user khi cần."
+                                   styleClass="admin-section-subtitle"/>
+                        </VBox>
+
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                        <Button text="Vô hiệu hóa user"
+                                styleClass="admin-danger-button"
                                 onAction="#handleDeleteUser"/>
                     </HBox>
-                </VBox>
-            </Tab>
 
-            <!-- AUCTIONS TAB -->
-            <Tab text="Auctions">
-                <VBox spacing="12" padding="16">
-                    <TableView fx:id="auctionsTable" VBox.vgrow="ALWAYS" prefHeight="560">
+                    <TableView fx:id="usersTable"
+                               VBox.vgrow="ALWAYS"
+                               styleClass="admin-table">
                         <columns>
-                            <TableColumn fx:id="colItem"   text="Item"          prefWidth="320"/>
-                            <TableColumn fx:id="colStatus" text="Status"         prefWidth="140"/>
-                            <TableColumn fx:id="colPrice"  text="Current Price"  prefWidth="160"/>
+                            <TableColumn fx:id="colUsername"
+                                         text="Username"
+                                         prefWidth="230"/>
+                            <TableColumn fx:id="colEmail"
+                                         text="Email"
+                                         prefWidth="310"/>
+                            <TableColumn fx:id="colRole"
+                                         text="Role"
+                                         prefWidth="150"/>
+                            <TableColumn fx:id="colUserStatus"
+                                         text="Trạng thái"
+                                         prefWidth="180"/>
                         </columns>
+
                         <placeholder>
-                            <Label text="No auctions." styleClass="label-muted"/>
+                            <Label text="Chưa có người dùng."
+                                   styleClass="admin-empty-text"/>
                         </placeholder>
                     </TableView>
-                    <HBox spacing="12" alignment="CENTER_RIGHT">
-                        <Button text="Cancel Auction" styleClass="btn-danger"
+                </VBox>
+
+                <VBox fx:id="auctionsPage"
+                      spacing="14"
+                      styleClass="admin-content-card">
+                    <padding>
+                        <Insets top="18" right="18" bottom="18" left="18"/>
+                    </padding>
+
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <VBox spacing="3">
+                            <Label text="Quản lý phiên đấu giá" styleClass="admin-section-title"/>
+                            <Label text="Theo dõi toàn bộ phiên và hủy phiên khi cần can thiệp quản trị."
+                                   styleClass="admin-section-subtitle"/>
+                        </VBox>
+
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                        <Button text="Hủy phiên"
+                                styleClass="admin-danger-button"
                                 onAction="#handleCancelAuction"/>
                     </HBox>
+
+                    <TableView fx:id="auctionsTable"
+                               VBox.vgrow="ALWAYS"
+                               styleClass="admin-table">
+                        <columns>
+                            <TableColumn fx:id="colItem"
+                                         text="Sản phẩm"
+                                         prefWidth="260"/>
+                            <TableColumn fx:id="colStatus"
+                                         text="Trạng thái"
+                                         prefWidth="140"/>
+                            <TableColumn fx:id="colPrice"
+                                         text="Giá hiện tại"
+                                         prefWidth="150"/>
+                            <TableColumn fx:id="colSeller"
+                                         text="Seller"
+                                         prefWidth="170"/>
+                            <TableColumn fx:id="colWinner"
+                                         text="Winner"
+                                         prefWidth="170"/>
+                            <TableColumn fx:id="colEndTime"
+                                         text="Thời gian kết thúc"
+                                         prefWidth="210"/>
+                        </columns>
+
+                        <placeholder>
+                            <Label text="Chưa có phiên đấu giá."
+                                   styleClass="admin-empty-text"/>
+                        </placeholder>
+                    </TableView>
                 </VBox>
-            </Tab>
-        </TabPane>
+
+            </StackPane>
+        </VBox>
     </center>
 </BorderPane>

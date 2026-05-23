@@ -99,6 +99,15 @@ public class RealtimeServer extends WebSocketServer implements AuctionObserver {
         );
     }
 
+    /**
+     * Nhận sự kiện danh sách auction thay đổi từ AuctionNotifier.
+     * Server sẽ đẩy event này tới các client đang mở WebSocket.
+     */
+    @Override
+    public void onAuctionListChanged(String action, String auctionId) {
+        broadcastAuctionListChanged(action, auctionId);
+    }
+
     public void broadcast(String message) {
         if (message == null || message.isBlank()) {
             return;
@@ -140,6 +149,17 @@ public class RealtimeServer extends WebSocketServer implements AuctionObserver {
                 winner,
                 Instant.now().getEpochSecond()
         );
+    }
+
+    public void broadcastAuctionListChanged(String action, String auctionId) {
+        Map<String, Object> payload = Map.of(
+                "type", "AUCTION_LIST_CHANGED",
+                "action", action == null || action.isBlank() ? "UNKNOWN" : action,
+                "auctionId", auctionId == null ? "" : auctionId,
+                "timestampEpoch", Instant.now().getEpochSecond()
+        );
+
+        broadcast(toJsonSafely(payload));
     }
 
     public void notifyBidUpdate(String auctionId,

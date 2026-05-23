@@ -160,11 +160,16 @@ public class AuctionManager {
             return;
         }
 
-        // Cập nhật thời gian kết thúc trong object
+        // Cập nhật thời gian kết thúc và tăng số lần gia hạn trong object
         auction.extendEndTime(extraSeconds);
+        auction.incrementAntiSnipingExtensions();
 
-        // Lưu thời gian mới vào DB
-        auctionRepository.updateEndTime(auction.getId(), auction.getEndTime());
+        // Lưu thời gian mới và số lần gia hạn vào DB
+        auctionRepository.updateEndTimeAndExtensionCount(
+                auction.getId(),
+                auction.getEndTime(),
+                auction.getAntiSnipingExtensions()
+        );
 
         // Hẹn lại timer theo thời gian mới
         scheduleAuctionEnd(auction);

@@ -132,6 +132,26 @@ import java.util.stream.Collectors;
         }
     }
 
+    // Kiểm tra tài khoản có quyền Admin không
+    public void validateAdmin(String adminId) throws SQLException {
+        if (adminId == null || adminId.isBlank()) {
+            throw new SecurityException("Thiếu thông tin admin.");
+        }
+
+        User admin = userRepo.findById(adminId)
+                .orElseThrow(() ->
+                        new SecurityException("Tài khoản admin không tồn tại.")
+                );
+
+        if (!admin.isActive()) {
+            throw new SecurityException("Tài khoản admin đã bị khóa.");
+        }
+
+        if (admin.getRole() != Role.ADMIN) {
+            throw new SecurityException("Bạn không có quyền admin.");
+        }
+    }
+
     private Set<Role> normalizeRoles(Collection<Role> requestedRoles, boolean allowAdmin) {
         Set<Role> roles = EnumSet.noneOf(Role.class);
 

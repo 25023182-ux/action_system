@@ -60,26 +60,33 @@ public class AdminController implements HttpHandler {
                 sendJson(exchange, 404, Map.of("error", "Not Found"));
             }
 
+        } catch (SecurityException e) {
+            sendJson(exchange, 403, Map.of("error", e.getMessage()));
         } catch (Exception e) {
             sendJson(exchange, 400, Map.of("error", e.getMessage()));
         }
     }
 
     private void handleGetUsers(HttpExchange exchange) throws Exception {
+        validateAdmin(exchange);
         sendJson(exchange, 200, userService.getAllUsers());
     }
 
     private void handleGetAuctions(HttpExchange exchange) throws Exception {
+        validateAdmin(exchange);
         sendJson(exchange, 200, auctionService.getAllAuctions());
     }
 
     private void handleDeleteUser(HttpExchange exchange, String path) throws Exception {
+        validateAdmin(exchange);
         String userId = path.substring(path.lastIndexOf('/') + 1);
 
         if (userId.isBlank()) {
             sendJson(exchange, 400, Map.of("error", "Missing user id."));
             return;
         }
+
+        validateAdmin(exchange);
 
         userService.deactivateUser(userId);
         sendJson(exchange, 200, Map.of("message", "User deactivated successfully."));
@@ -94,9 +101,38 @@ public class AdminController implements HttpHandler {
             sendJson(exchange, 400, Map.of("error", "Missing auction id."));
             return;
         }
+        validateAdmin(exchange);
 
         auctionService.cancelAuction(auctionId);
         sendJson(exchange, 200, Map.of("message", "Auction cancelled successfully."));
+    }
+
+    private String getQueryParam(String query, String key) {
+        if (query == null || query.isBlank()) {
+            return null;
+        }
+
+        for (String part : query.split("&")) {
+            String[] kv = part.split("=", 2);
+
+            if (kv.length == 2 && kv[0].equals(key)) {
+                return kv[1];
+            }
+        }
+
+        return null;
+    }
+
+    private String resolveAdminId(HttpExchange exchange) {
+        return getQueryParam(
+                exchange.getRequestURI().getQuery(),
+                "adminId"
+        );
+    }
+
+    private void validateAdmin(HttpExchange exchange) throws Exception {
+        String adminId = resolveAdminId(exchange);
+        userService.validateAdmin(adminId);
     }
 
     private void sendJson(HttpExchange exchange, int status, Object body) throws IOException {

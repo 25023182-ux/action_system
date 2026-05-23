@@ -1,18 +1,58 @@
+/* ==========================================================================
+   01. Thiết lập chung cho toàn bộ giao diện
+   ========================================================================== */
+
 .root {
     -fx-font-family: "Segoe UI", "Inter", "Arial";
     -fx-text-fill: #0f172a;
-}
-
-.app-root,
-.auth-root {
-    -fx-background-color: linear-gradient(to bottom, #f5f7fb 0%, #edf2f8 100%);
 }
 
 .page-shell {
     -fx-background-color: transparent;
 }
 
-/* AUTH */
+.stat-card {
+    -fx-background-color: rgba(255,255,255,0.16);
+    -fx-background-radius: 22;
+    -fx-padding: 18;
+}
+
+.stat-value {
+    -fx-text-fill: white;
+    -fx-font-size: 28px;
+    -fx-font-weight: 900;
+}
+
+.stat-value-large {
+    -fx-text-fill: white;
+    -fx-font-size: 24px;
+    -fx-font-weight: 900;
+}
+
+.content-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.content-scroll {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background: transparent;
+}
+
+.dashboard-content {
+    -fx-background-color: transparent;
+}
+
+
+/* ==========================================================================
+   02. Màn hình đăng nhập / đăng ký
+   ========================================================================== */
+
+.app-root,
+.auth-root {
+    -fx-background-color: linear-gradient(to bottom, #f5f7fb 0%, #edf2f8 100%);
+}
+
 .auth-root {
     -fx-background-color: linear-gradient(to bottom right, #eef2ff, #ecfeff);
 }
@@ -153,614 +193,18 @@
     -fx-text-fill: white;
 }
 
-/* COMMON NAV */
-.top-navbar {
-    -fx-background-color: rgba(255,255,255,0.9);
-    -fx-background-radius: 24;
-    -fx-border-radius: 24;
-    -fx-padding: 18 20;
-    -fx-effect: dropshadow(gaussian, rgba(18, 38, 63, 0.08), 22, 0.16, 0, 8);
-}
+
+/* ==========================================================================
+   03. Thanh điều hướng và phần thương hiệu
+   ========================================================================== */
 
 .brand-logo {
     -fx-min-width: 52;
     -fx-min-height: 52;
     -fx-max-width: 52;
     -fx-max-height: 52;
-    -fx-background-color: linear-gradient(to bottom right, #4f46e5, #06b6d4);
-    -fx-background-radius: 16;
-}
-
-.admin-logo {
-    -fx-background-color: linear-gradient(to bottom right, #7c3aed, #ef4444);
-}
-
-.brand-logo-text {
-    -fx-text-fill: white;
-    -fx-font-size: 24px;
-    -fx-font-weight: 900;
-}
-
-.brand-title {
-    -fx-text-fill: #111827;
-    -fx-font-size: 26px;
-    -fx-font-weight: 900;
-}
-
-.brand-subtitle {
-    -fx-text-fill: #6b7280;
-    -fx-font-size: 12px;
-}
-
-
-/* HERO */
-.hero-section {
-    -fx-background-color: linear-gradient(to right, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
-    -fx-background-radius: 28;
-    -fx-padding: 26;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.18), 24, 0.15, 0, 8);
-}
-
-.hero-title {
-    -fx-text-fill: white;
-    -fx-font-size: 28px;
-    -fx-font-weight: 900;
-}
-
-.hero-subtitle {
-    -fx-text-fill: rgba(255,255,255,0.85);
-    -fx-font-size: 14px;
-    -fx-line-spacing: 2px;
-}
-
-.hero-search,
-.modern-input,
-.text-field {
-    -fx-background-color: white;
-    -fx-background-radius: 16;
-    -fx-border-color: #e2e8f0;
-    -fx-border-radius: 16;
-    -fx-padding: 12 14;
-    -fx-font-size: 14px;
-    -fx-text-fill: #0f172a;
-    -fx-prompt-text-fill: #94a3b8;
-}
-
-.hero-combo,
-.modern-combo,
-.combo-box {
-    -fx-background-color: white;
-    -fx-background-radius: 16;
-    -fx-border-color: #e2e8f0;
-    -fx-border-radius: 16;
-    -fx-font-size: 14px;
-}
-
-.combo-box .list-cell {
-    -fx-text-fill: #0f172a;
-    -fx-font-weight: 700;
-}
-
-.primary-button,
-.soft-button,
-.danger-soft-button,
-.secondary-button {
-    -fx-background-radius: 16;
-    -fx-padding: 12 18;
-    -fx-font-size: 14px;
-    -fx-font-weight: 900;
-    -fx-cursor: hand;
-}
-
-.primary-button {
-    -fx-background-color: white;
-    -fx-text-fill: #1d4ed8;
-}
-
-.secondary-button {
-    -fx-background-color: rgba(255,255,255,0.16);
-    -fx-text-fill: white;
-    -fx-border-color: rgba(255,255,255,0.24);
-    -fx-border-radius: 16;
-}
-
-.soft-button {
-    -fx-background-color: #eff6ff;
-    -fx-text-fill: #1d4ed8;
-}
-
-.danger-soft-button {
-    -fx-background-color: #fef2f2;
-    -fx-text-fill: #dc2626;
-}
-
-.stat-card {
-    -fx-background-color: rgba(255,255,255,0.16);
-    -fx-background-radius: 22;
-    -fx-padding: 18;
-}
-
-.stat-card-highlight {
-    -fx-background-color: rgba(255,255,255,0.22);
-}
-
-.stat-label {
-    -fx-text-fill: rgba(255,255,255,0.78);
-    -fx-font-size: 13px;
-    -fx-font-weight: 700;
-}
-
-.stat-value {
-    -fx-text-fill: white;
-    -fx-font-size: 28px;
-    -fx-font-weight: 900;
-}
-
-.stat-value-large {
-    -fx-text-fill: white;
-    -fx-font-size: 24px;
-    -fx-font-weight: 900;
-}
-
-/* CONTENT */
-.content-scroll {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-}
-
-.content-scroll > .viewport {
-    -fx-background-color: transparent;
-}
-
-.section-title {
-    -fx-text-fill: #0f172a;
-    -fx-font-size: 24px;
-    -fx-font-weight: 900;
-}
-
-.section-title-small {
-    -fx-text-fill: #0f172a;
-    -fx-font-size: 18px;
-    -fx-font-weight: 900;
-}
-
-.section-caption {
-    -fx-text-fill: #64748b;
-    -fx-font-size: 13px;
-}
-
-.section-separator .line {
-    -fx-border-color: #e2e8f0;
-}
-
-/* AUCTION CARDS */
-.auction-card {
-    -fx-background-color: white;
-    -fx-background-radius: 24;
-    -fx-border-color: #e7edf5;
-    -fx-border-radius: 24;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.07), 18, 0.12, 0, 6);
-}
-
-.auction-card:hover {
-    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.18), 22, 0.18, 0, 8);
-    -fx-translate-y: -2;
-}
-
-.auction-card-media {
-    -fx-background-radius: 24 24 0 0;
-    -fx-padding: 16;
-    -fx-pref-height: 160;
-}
-
-.media-gradient-blue {
-    -fx-background-color: linear-gradient(to bottom right, #1d4ed8, #06b6d4);
-}
-
-.media-gradient-violet {
-    -fx-background-color: linear-gradient(to bottom right, #7c3aed, #2563eb);
-}
-
-.media-gradient-teal {
-    -fx-background-color: linear-gradient(to bottom right, #0f766e, #14b8a6);
-}
-
-.media-gradient-amber {
-    -fx-background-color: linear-gradient(to bottom right, #d97706, #f59e0b);
-}
-
-.media-icon {
-    -fx-text-fill: white;
-    -fx-font-size: 44px;
-    -fx-font-weight: 800;
-}
-
-.media-pill {
-    -fx-background-color: rgba(255,255,255,0.18);
-    -fx-background-radius: 999;
-    -fx-padding: 6 10;
-}
-
-.media-pill-text {
-    -fx-text-fill: white;
-    -fx-font-size: 12px;
-    -fx-font-weight: 800;
-}
-
-.card-body {
-    -fx-padding: 16 18 18 18;
-    -fx-spacing: 12;
-}
-
-.card-title {
-    -fx-text-fill: #0f172a;
-    -fx-font-size: 18px;
-    -fx-font-weight: 900;
-}
-
-.card-subtitle {
-    -fx-text-fill: #64748b;
-    -fx-font-size: 13px;
-}
-
-.price-label {
-    -fx-text-fill: #64748b;
-    -fx-font-size: 12px;
-    -fx-font-weight: 800;
-}
-
-.price-value {
-    -fx-text-fill: #0f172a;
-    -fx-font-size: 24px;
-    -fx-font-weight: 900;
-}
-
-.meta-box {
-    -fx-background-color: #f8fafc;
-    -fx-background-radius: 16;
-    -fx-padding: 12;
-    -fx-spacing: 8;
-}
-
-.meta-title {
-    -fx-text-fill: #64748b;
-    -fx-font-size: 12px;
-    -fx-font-weight: 800;
-}
-
-.meta-value {
-    -fx-text-fill: #0f172a;
-    -fx-font-size: 14px;
-    -fx-font-weight: 800;
-}
-
-.status-badge {
-    -fx-background-radius: 999;
-    -fx-padding: 7 12;
-    -fx-font-size: 12px;
-    -fx-font-weight: 900;
-}
-
-.status-live {
-    -fx-background-color: #dcfce7;
-    -fx-text-fill: #166534;
-}
-
-.status-upcoming {
-    -fx-background-color: #dbeafe;
-    -fx-text-fill: #1d4ed8;
-}
-
-.status-ended {
-    -fx-background-color: #e2e8f0;
-    -fx-text-fill: #475569;
-}
-
-.card-primary-btn,
-.card-secondary-btn {
-    -fx-font-size: 13px;
-    -fx-font-weight: 900;
-    -fx-background-radius: 14;
-    -fx-padding: 11 16;
-    -fx-cursor: hand;
-}
-
-.card-primary-btn {
-    -fx-background-color: linear-gradient(to right, #4f46e5, #2563eb);
-    -fx-text-fill: white;
-}
-
-.card-secondary-btn {
-    -fx-background-color: #eff6ff;
-    -fx-text-fill: #1d4ed8;
-}
-
-/* DETAIL */
-.detail-media-panel {
-    -fx-background-color: linear-gradient(to bottom right, #1e3a8a, #06b6d4);
-    -fx-background-radius: 28;
-    -fx-min-height: 300;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.16), 22, 0.15, 0, 8);
-}
-
-.detail-media-icon {
-    -fx-text-fill: white;
-    -fx-font-size: 82px;
-}
-
-.detail-media-caption {
-    -fx-text-fill: rgba(255,255,255,0.85);
-    -fx-font-size: 16px;
-    -fx-font-weight: 800;
-}
-
-.detail-card,
-.form-panel,
-.table-panel {
-    -fx-background-color: white;
-    -fx-background-radius: 24;
-    -fx-border-color: #e7edf5;
-    -fx-border-radius: 24;
-    -fx-padding: 20;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 18, 0.12, 0, 6);
-}
-
-.detail-title {
-    -fx-text-fill: #0f172a;
-    -fx-font-size: 28px;
-    -fx-font-weight: 900;
-}
-
-.detail-description {
-    -fx-text-fill: #475569;
-    -fx-font-size: 15px;
-    -fx-line-spacing: 3;
-}
-
-.price-panel {
-    -fx-background-color: linear-gradient(to bottom right, #0f172a, #1d4ed8);
-    -fx-background-radius: 26;
-    -fx-padding: 22;
-    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.20), 22, 0.18, 0, 8);
-}
-
-.price-panel-label {
-    -fx-text-fill: rgba(255,255,255,0.78);
-    -fx-font-size: 14px;
-    -fx-font-weight: 800;
-}
-
-.price-panel-value {
-    -fx-text-fill: white;
-    -fx-font-size: 34px;
-    -fx-font-weight: 900;
-}
-
-.mini-stat {
-    -fx-background-color: rgba(255,255,255,0.14);
-    -fx-background-radius: 18;
-    -fx-padding: 14;
-}
-
-.mini-stat-label {
-    -fx-text-fill: rgba(255,255,255,0.72);
-    -fx-font-size: 12px;
-    -fx-font-weight: 800;
-}
-
-.mini-stat-value {
-    -fx-text-fill: white;
-    -fx-font-size: 15px;
-    -fx-font-weight: 900;
-}
-
-.big-primary-button,
-.big-secondary-button {
-    -fx-background-radius: 16;
-    -fx-padding: 14 18;
-    -fx-font-size: 15px;
-    -fx-font-weight: 900;
-    -fx-cursor: hand;
-}
-
-.big-primary-button {
-    -fx-background-color: linear-gradient(to right, #4f46e5, #2563eb);
-    -fx-text-fill: white;
-}
-
-.big-secondary-button {
-    -fx-background-color: #eff6ff;
-    -fx-text-fill: #1d4ed8;
-}
-
-.hint-text {
-    -fx-text-fill: #64748b;
-    -fx-font-size: 12px;
-}
-
-/* DASHBOARD */
-.dashboard-stat-card {
-    -fx-background-color: white;
-    -fx-background-radius: 24;
-    -fx-padding: 20;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.07), 18, 0.12, 0, 6);
-}
-
-.dashboard-stat-highlight {
-    -fx-background-color: linear-gradient(to bottom right, #eef2ff, #ecfeff);
-}
-
-.dashboard-stat-label {
-    -fx-text-fill: #64748b;
-    -fx-font-size: 13px;
-    -fx-font-weight: 800;
-}
-
-.dashboard-stat-value {
-    -fx-text-fill: #0f172a;
-    -fx-font-size: 30px;
-    -fx-font-weight: 900;
-}
-
-.modern-textarea {
-    -fx-background-color: white;
-    -fx-background-radius: 16;
-    -fx-border-color: #e2e8f0;
-    -fx-border-radius: 16;
-    -fx-padding: 12;
-    -fx-font-size: 14px;
-}
-
-.modern-table {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-}
-
-.modern-table .column-header-background {
-    -fx-background-color: #f8fafc;
-    -fx-background-radius: 16 16 0 0;
-}
-
-.modern-table .column-header {
-    -fx-background-color: transparent;
-    -fx-padding: 10;
-}
-
-.modern-table .column-header .label {
-    -fx-text-fill: #334155;
-    -fx-font-weight: 900;
-}
-
-.modern-table .table-row-cell {
-    -fx-background-color: white;
-    -fx-border-color: transparent transparent #f1f5f9 transparent;
-    -fx-padding: 8;
-}
-
-.modern-table .table-row-cell:selected {
-    -fx-background-color: #dbeafe;
-}
-
-/* MISC */
-.empty-state-pane {
-    -fx-background-color: white;
-    -fx-background-radius: 24;
-    -fx-border-color: #e7edf5;
-    -fx-border-radius: 24;
-    -fx-padding: 36;
-}
-
-.empty-title {
-    -fx-text-fill: #0f172a;
-    -fx-font-size: 20px;
-    -fx-font-weight: 900;
-}
-
-.empty-subtitle {
-    -fx-text-fill: #64748b;
-    -fx-font-size: 14px;
-}
-
-.info-banner {
-    -fx-background-color: linear-gradient(to right, #ecfeff, #eff6ff);
-    -fx-background-radius: 24;
-    -fx-padding: 18 20;
-    -fx-border-color: #dbeafe;
-    -fx-border-radius: 24;
-}
-
-.info-banner-title {
-    -fx-text-fill: #0f172a;
-    -fx-font-size: 16px;
-    -fx-font-weight: 900;
-}
-
-.info-banner-text,
-.info-chip {
-    -fx-text-fill: #334155;
-    -fx-font-size: 13px;
-    -fx-font-weight: 700;
-}
-
-.info-chip {
-    -fx-background-color: white;
-    -fx-padding: 10 12;
-    -fx-background-radius: 14;
-}
-
-.form-label {
-    -fx-text-fill: #334155;
-    -fx-font-size: 13px;
-    -fx-font-weight: 800;
-}
-
-.muted-text {
-    -fx-text-fill: #64748b;
-    -fx-font-size: 13px;
-}
-
-.link-button {
-    -fx-background-color: transparent;
-    -fx-text-fill: #2563eb;
-    -fx-font-size: 13px;
-    -fx-font-weight: 900;
-    -fx-cursor: hand;
-}
-
-.status-label {
-    -fx-text-fill: #64748b;
-    -fx-font-size: 13px;
-    -fx-font-weight: 700;
-}
-
-.scroll-bar:vertical {
-    -fx-background-color: transparent;
-}
-
-.scroll-bar:vertical .thumb {
-    -fx-background-color: #cbd5e1;
-    -fx-background-radius: 999;
-}
-
-.auction-card-media {
-    -fx-background-radius: 24 24 0 0;
-    -fx-padding: 0;
-    -fx-pref-height: 170;
-    -fx-min-height: 170;
-    -fx-max-height: 170;
-    -fx-background-color: #e2e8f0;
-}
-
-.card-heart {
-    -fx-background-color: rgba(15, 23, 42, 0.45);
-    -fx-text-fill: white;
-    -fx-font-size: 24px;
-    -fx-font-weight: 900;
-    -fx-background-radius: 999;
-    -fx-min-width: 38;
-    -fx-min-height: 38;
-    -fx-alignment: center;
-}
-/* ===== AuctionHub dashboard homepage refresh ===== */
-
-.auction-home-root {
-    -fx-background-color: linear-gradient(to bottom right, #f8fbff, #eef6ff);
-    -fx-font-family: "Segoe UI", "Inter", "Arial";
-}
-
-.dashboard-sidebar {
-    -fx-background-color: #ffffff;
-    -fx-border-color: #e6edf7;
-    -fx-border-width: 0 1 0 0;
-}
-
-.brand-logo {
-    -fx-min-width: 52;
-    -fx-min-height: 52;
-    -fx-max-width: 52;
-    -fx-max-height: 52;
-    -fx-background-radius: 16;
     -fx-background-color: linear-gradient(to bottom right, #4f46e5, #0ea5e9);
+    -fx-background-radius: 16;
     -fx-effect: dropshadow(gaussian, rgba(37,99,235,0.28), 16, 0, 0, 8);
 }
 
@@ -781,8 +225,101 @@
     -fx-font-size: 12;
 }
 
-.soft-separator {
-    -fx-opacity: 0.45;
+.nav-group {
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 18;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 18;
+    -fx-padding: 6;
+}
+
+.nav-chip {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-border-insets: 0;
+    -fx-text-fill: #475569;
+    -fx-font-size: 13px;
+    -fx-font-weight: 900;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-padding: 10 22;
+    -fx-cursor: hand;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.nav-chip:hover,
+.nav-chip-active:hover {
+    -fx-background-color: #e0e7ff;
+    -fx-text-fill: #3730a3;
+}
+
+.nav-chip-active,
+.nav-chip-active:focused {
+    -fx-background-color: linear-gradient(to right, #4f46e5, #2563eb);
+    -fx-background-insets: 0;
+    -fx-text-fill: white;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-border-insets: 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.24), 14, 0.18, 0, 5);
+}
+
+.nav-chip-seller {
+    -fx-background-color: #ecfeff;
+    -fx-text-fill: #0f766e;
+}
+
+.nav-chip-seller:hover {
+    -fx-background-color: #ccfbf1;
+    -fx-text-fill: #0f766e;
+}
+
+.top-navbar {
+    -fx-background-color: rgba(255,255,255,0.9);
+    -fx-background-radius: 24;
+    -fx-border-radius: 24;
+    -fx-padding: 14 16;
+    -fx-effect: dropshadow(gaussian, rgba(18, 38, 63, 0.08), 22, 0.16, 0, 8);
+}
+
+.user-chip {
+    -fx-padding: 8 14;
+    -fx-background-radius: 16;
+}
+
+.icon-button {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-padding: 10 14;
+    -fx-font-size: 16;
+    -fx-cursor: hand;
+    -fx-min-width: 42;
+    -fx-min-height: 42;
+}
+
+
+/* ==========================================================================
+   04. Trang chủ dashboard của người dùng
+   ========================================================================== */
+
+.auction-home-root {
+    -fx-background-color: linear-gradient(to bottom right, #f8fbff, #eef6ff);
+    -fx-font-family: "Segoe UI", "Inter", "Arial";
+}
+
+.dashboard-sidebar {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e6edf7;
+    -fx-border-width: 0 1 0 0;
 }
 
 .sidebar-menu {
@@ -849,16 +386,6 @@
     -fx-font-size: 14;
 }
 
-.icon-button {
-    -fx-background-color: #ffffff;
-    -fx-border-color: #e2e8f0;
-    -fx-background-radius: 14;
-    -fx-border-radius: 14;
-    -fx-padding: 10 14;
-    -fx-font-size: 16;
-    -fx-cursor: hand;
-}
-
 .top-user-box {
     -fx-padding: 0 8;
 }
@@ -887,15 +414,6 @@
 
 .logout-button:hover {
     -fx-background-color: #fee2e2;
-}
-
-.content-scroll {
-    -fx-background-color: transparent;
-    -fx-background: transparent;
-}
-
-.dashboard-content {
-    -fx-background-color: transparent;
 }
 
 .welcome-title {
@@ -978,6 +496,134 @@
     -fx-padding: 4;
 }
 
+.section-caption,
+.result-count {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 13;
+}
+
+
+/* ==========================================================================
+   05. Khu vực giới thiệu / tìm kiếm nổi bật
+   ========================================================================== */
+
+.hero-section {
+    -fx-background-color: linear-gradient(to right, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+    -fx-background-radius: 28;
+    -fx-padding: 26;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.18), 24, 0.15, 0, 8);
+}
+
+.hero-title {
+    -fx-text-fill: white;
+    -fx-font-size: 28px;
+    -fx-font-weight: 900;
+}
+
+.hero-subtitle {
+    -fx-text-fill: rgba(255,255,255,0.85);
+    -fx-font-size: 14px;
+    -fx-line-spacing: 2px;
+}
+
+.hero-search,
+.modern-input,
+.text-field {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 16;
+    -fx-padding: 12 14;
+    -fx-font-size: 14px;
+    -fx-text-fill: #0f172a;
+    -fx-prompt-text-fill: #94a3b8;
+}
+
+.hero-combo,
+.modern-combo,
+.combo-box {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 16;
+    -fx-font-size: 14px;
+}
+
+
+/* ==========================================================================
+   06. Nút, ô nhập liệu và chữ dùng chung
+   ========================================================================== */
+
+.combo-box .list-cell {
+    -fx-text-fill: #0f172a;
+    -fx-font-weight: 700;
+}
+
+.primary-button,
+.soft-button,
+.danger-soft-button,
+.secondary-button {
+    -fx-background-radius: 16;
+    -fx-padding: 12 18;
+    -fx-font-size: 14px;
+    -fx-font-weight: 900;
+    -fx-cursor: hand;
+}
+
+.soft-button {
+    -fx-background-color: #eff6ff;
+    -fx-text-fill: #1d4ed8;
+}
+
+.danger-soft-button {
+    -fx-background-color: #fef2f2;
+    -fx-text-fill: #dc2626;
+}
+
+.stat-label {
+    -fx-text-fill: rgba(255,255,255,0.78);
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+}
+
+.section-caption {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 13px;
+}
+
+.section-separator .line {
+    -fx-border-color: #e2e8f0;
+}
+
+.form-label {
+    -fx-text-fill: #334155;
+    -fx-font-size: 13px;
+    -fx-font-weight: 800;
+}
+
+.muted-text {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 13px;
+}
+
+.link-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #2563eb;
+    -fx-font-size: 13px;
+    -fx-font-weight: 900;
+    -fx-cursor: hand;
+}
+
+.status-label {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+}
+
+.soft-separator {
+    -fx-opacity: 0.45;
+}
+
 .primary-button {
     -fx-background-color: #2563eb;
     -fx-text-fill: white;
@@ -994,6 +640,8 @@
 .secondary-button {
     -fx-background-color: #eef4ff;
     -fx-text-fill: #2563eb;
+    -fx-border-color: rgba(255,255,255,0.24);
+    -fx-border-radius: 16;
     -fx-font-weight: 800;
     -fx-background-radius: 14;
     -fx-padding: 11 18;
@@ -1006,29 +654,165 @@
     -fx-font-weight: 900;
 }
 
-.section-caption,
-.result-count {
+.section-title-small {
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 18px;
+    -fx-font-weight: 700;
+}
+
+.hint-text {
     -fx-text-fill: #64748b;
-    -fx-font-size: 13;
+    -fx-font-size: 13px;
+}
+
+
+/* ==========================================================================
+   07. Khung nội dung, form và bảng dữ liệu
+   ========================================================================== */
+
+.dashboard-stat-card {
+    -fx-background-color: white;
+    -fx-background-radius: 24;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.07), 18, 0.12, 0, 6);
+}
+
+.dashboard-stat-highlight {
+    -fx-background-color: linear-gradient(to bottom right, #eef2ff, #ecfeff);
+}
+
+.dashboard-stat-label {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 13px;
+    -fx-font-weight: 800;
+}
+
+.dashboard-stat-value {
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 30px;
+    -fx-font-weight: 900;
+}
+
+.modern-textarea {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 16;
+    -fx-padding: 12;
+    -fx-font-size: 14px;
+}
+
+.modern-table {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.modern-table .column-header-background {
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 16 16 0 0;
+}
+
+.modern-table .column-header {
+    -fx-background-color: transparent;
+    -fx-padding: 10;
+}
+
+.modern-table .column-header .label {
+    -fx-text-fill: #334155;
+    -fx-font-weight: 900;
+}
+
+.modern-table .table-row-cell {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #f1f5f9 transparent;
+    -fx-padding: 8;
+}
+
+.modern-table .table-row-cell:selected {
+    -fx-background-color: #dbeafe;
+}
+
+
+/* ==========================================================================
+   08. Card hiển thị phiên đấu giá
+   ========================================================================== */
+
+.stat-card-highlight {
+    -fx-background-color: rgba(255,255,255,0.22);
+}
+
+.card-subtitle {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 13px;
+}
+
+.price-label {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 12px;
+    -fx-font-weight: 800;
+}
+
+.meta-title {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 12px;
+    -fx-font-weight: 800;
+}
+
+.meta-value {
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+}
+
+.status-badge {
+    -fx-background-radius: 999;
+    -fx-padding: 7 12;
+    -fx-font-size: 12px;
+    -fx-font-weight: 900;
+}
+
+.card-primary-btn,
+.card-secondary-btn {
+    -fx-font-size: 13px;
+    -fx-font-weight: 900;
+    -fx-background-radius: 14;
+    -fx-padding: 11 16;
+    -fx-cursor: hand;
+}
+
+.card-heart {
+    -fx-background-color: rgba(15, 23, 42, 0.45);
+    -fx-text-fill: white;
+    -fx-font-size: 24px;
+    -fx-font-weight: 900;
+    -fx-background-radius: 999;
+    -fx-min-width: 38;
+    -fx-min-height: 38;
+    -fx-alignment: center;
 }
 
 .auction-card {
     -fx-background-color: #ffffff;
     -fx-background-radius: 18;
-    -fx-border-radius: 18;
     -fx-border-color: #e2e8f0;
+    -fx-border-radius: 18;
     -fx-effect: dropshadow(gaussian, rgba(15,23,42,0.08), 18, 0, 0, 8);
     -fx-overflow: hidden;
 }
 
 .auction-card:hover {
-    -fx-border-color: #93c5fd;
     -fx-effect: dropshadow(gaussian, rgba(37,99,235,0.18), 22, 0, 0, 10);
+    -fx-translate-y: -2;
+    -fx-border-color: #93c5fd;
 }
 
 .auction-card-media {
-    -fx-background-color: linear-gradient(to bottom right, #dbeafe, #bfdbfe);
     -fx-background-radius: 18 18 0 0;
+    -fx-padding: 0;
+    -fx-pref-height: 170;
+    -fx-min-height: 170;
+    -fx-max-height: 170;
+    -fx-background-color: linear-gradient(to bottom right, #dbeafe, #bfdbfe);
     -fx-overflow: hidden;
 }
 
@@ -1051,6 +835,7 @@
 .media-icon {
     -fx-text-fill: white;
     -fx-font-size: 44;
+    -fx-font-weight: 800;
 }
 
 .media-pill {
@@ -1077,20 +862,9 @@
     -fx-background-color: #16a34a;
 }
 
-.status-live {
-    -fx-background-color: #2563eb;
-}
-
-.status-upcoming {
-    -fx-background-color: #f97316;
-}
-
-.status-ended {
-    -fx-background-color: #64748b;
-}
-
 .card-body {
     -fx-padding: 16;
+    -fx-spacing: 12;
 }
 
 .card-title {
@@ -1116,12 +890,7 @@
     -fx-background-color: #f8fafc;
     -fx-background-radius: 14;
     -fx-padding: 12;
-}
-
-.winner-line {
-    -fx-text-fill: #ea580c;
-    -fx-font-size: 13;
-    -fx-font-weight: 900;
+    -fx-spacing: 8;
 }
 
 .card-actions {
@@ -1148,8 +917,8 @@
 
 .card-secondary-btn {
     -fx-background-color: #ffffff;
-    -fx-border-color: #dbe4f0;
     -fx-text-fill: #475569;
+    -fx-border-color: #dbe4f0;
     -fx-font-weight: 800;
     -fx-background-radius: 13;
     -fx-border-radius: 13;
@@ -1157,132 +926,98 @@
     -fx-cursor: hand;
 }
 
-.empty-state-pane {
-    -fx-background-color: #f8fafc;
-    -fx-background-radius: 18;
-    -fx-padding: 44;
+
+/* ==========================================================================
+   09. Màn hình chi tiết phiên đấu giá
+   ========================================================================== */
+
+.detail-card,
+.form-panel,
+.table-panel {
+    -fx-background-color: white;
+    -fx-background-radius: 24;
+    -fx-border-color: #e7edf5;
+    -fx-border-radius: 24;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.06), 18, 0.12, 0, 6);
 }
 
-.empty-title {
+.detail-title {
     -fx-text-fill: #0f172a;
-    -fx-font-size: 18;
+    -fx-font-size: 28px;
     -fx-font-weight: 900;
 }
 
-.empty-subtitle {
-    -fx-text-fill: #64748b;
-    -fx-font-size: 13;
-}
-
-.info-banner {
-    -fx-background-color: #eff6ff;
-    -fx-background-radius: 18;
-    -fx-padding: 16;
-}
-
-.info-banner-title {
-    -fx-text-fill: #1d4ed8;
-    -fx-font-weight: 900;
-}
-
-.info-chip {
-    -fx-background-color: #ffffff;
-    -fx-background-radius: 999;
+.detail-description {
     -fx-text-fill: #475569;
-    -fx-padding: 8 12;
-    -fx-font-size: 12;
-    -fx-font-weight: 700;
-}
-/* WINNER POPUP */
-.winner-overlay-root {
-    -fx-background-color: rgba(15, 23, 42, 0.62);
-    -fx-padding: 48;
-}
-
-.winner-card {
-    -fx-background-color: linear-gradient(to bottom right, #ffffff, #eff6ff);
-    -fx-background-radius: 34;
-    -fx-border-color: rgba(37, 99, 235, 0.20);
-    -fx-border-radius: 34;
-    -fx-padding: 34 42;
-    -fx-max-width: 620;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.28), 34, 0.20, 0, 14);
-}
-
-.winner-emoji {
-    -fx-font-size: 52px;
-}
-
-.winner-title {
-    -fx-text-fill: #0f172a;
-    -fx-font-size: 34px;
-    -fx-font-weight: 900;
-    -fx-text-alignment: center;
-}
-
-.winner-subtitle {
-    -fx-text-fill: #475569;
-    -fx-font-size: 16px;
-    -fx-font-weight: 700;
-    -fx-text-alignment: center;
+    -fx-font-size: 15px;
     -fx-line-spacing: 3;
 }
 
-.winner-product-box {
-    -fx-background-color: linear-gradient(to right, #0f172a, #1d4ed8);
-    -fx-background-radius: 24;
-    -fx-padding: 20 26;
-    -fx-min-width: 470;
+.price-panel {
+    -fx-background-color: linear-gradient(to bottom right, #0f172a, #1d4ed8);
+    -fx-background-radius: 26;
+    -fx-padding: 22;
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.20), 22, 0.18, 0, 8);
 }
 
-.winner-product-name {
-    -fx-text-fill: rgba(255,255,255,0.88);
-    -fx-font-size: 18px;
-    -fx-font-weight: 900;
-    -fx-text-alignment: center;
+.price-panel-label {
+    -fx-text-fill: rgba(255,255,255,0.78);
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
 }
 
-.winner-price {
+.price-panel-value {
     -fx-text-fill: white;
-    -fx-font-size: 32px;
+    -fx-font-size: 34px;
     -fx-font-weight: 900;
 }
 
-.winner-later-button,
-.winner-pay-button {
+.mini-stat {
+    -fx-background-color: rgba(255,255,255,0.14);
     -fx-background-radius: 18;
-    -fx-padding: 13 26;
+    -fx-padding: 14;
+}
+
+.mini-stat-label {
+    -fx-text-fill: rgba(255,255,255,0.72);
+    -fx-font-size: 12px;
+    -fx-font-weight: 800;
+}
+
+.mini-stat-value {
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-font-weight: 900;
+}
+
+.big-primary-button,
+.big-secondary-button {
+    -fx-background-radius: 16;
+    -fx-padding: 14 18;
     -fx-font-size: 15px;
     -fx-font-weight: 900;
     -fx-cursor: hand;
 }
 
-.winner-later-button {
-    -fx-background-color: #f1f5f9;
-    -fx-text-fill: #475569;
-}
-
-.winner-later-button:hover {
-    -fx-background-color: #e2e8f0;
-}
-
-.winner-pay-button {
+.big-primary-button {
     -fx-background-color: linear-gradient(to right, #4f46e5, #2563eb);
     -fx-text-fill: white;
 }
 
-.winner-pay-button:hover {
-    -fx-background-color: linear-gradient(to right, #4338ca, #1d4ed8);
+.big-secondary-button {
+    -fx-background-color: #eff6ff;
+    -fx-text-fill: #1d4ed8;
 }
-/* DETAIL IMAGE */
+
 .detail-media-panel {
-    -fx-padding: 0;
     -fx-background-color: linear-gradient(to bottom right, #1e3a8a, #06b6d4);
     -fx-background-radius: 28;
     -fx-min-height: 300;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.16), 22, 0.15, 0, 8);
+    -fx-padding: 0;
     -fx-pref-height: 300;
     -fx-max-height: 300;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.16), 22, 0.15, 0, 8);
     -fx-overflow: hidden;
 }
 
@@ -1302,7 +1037,62 @@
     -fx-font-weight: 800;
 }
 
-/* AUCTION RESULT POPUPS */
+
+/* ==========================================================================
+   10. Nhãn trạng thái của phiên đấu giá
+   ========================================================================== */
+
+.status-live {
+    -fx-background-color: #dcfce7;
+    -fx-text-fill: #166534;
+}
+
+.status-upcoming {
+    -fx-background-color: #e0f2fe;
+    -fx-text-fill: #0369a1;
+}
+
+.status-ended {
+    -fx-background-color: #ffedd5;
+    -fx-text-fill: #c2410c;
+}
+
+.status-paid {
+    -fx-background-color: #dbeafe;
+    -fx-text-fill: #1d4ed8;
+}
+
+.status-completed {
+    -fx-background-color: #ede9fe;
+    -fx-text-fill: #6d28d9;
+}
+
+.status-canceled {
+    -fx-background-color: #fee2e2;
+    -fx-text-fill: #b91c1c;
+}
+
+
+/* ==========================================================================
+   11. Popup kết quả đấu giá và thanh toán
+   ========================================================================== */
+
+.winner-line {
+    -fx-text-fill: #ea580c;
+    -fx-font-size: 13;
+    -fx-font-weight: 900;
+}
+
+.winner-card {
+    -fx-background-color: linear-gradient(to bottom right, #ffffff, #eff6ff);
+    -fx-background-radius: 34;
+    -fx-border-color: rgba(37, 99, 235, 0.20);
+    -fx-border-radius: 34;
+    -fx-padding: 34 42;
+    -fx-max-width: 620;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.28), 34, 0.20, 0, 14);
+}
+
 .winner-overlay-root {
     -fx-background-color: rgba(15, 23, 42, 0.62);
     -fx-padding: 28;
@@ -1400,93 +1190,11 @@
 .winner-pay-button:hover {
     -fx-background-color: linear-gradient(to right, #4338ca, #1d4ed8);
 }
-/* HOME NAV POLISH */
-.nav-group {
-    -fx-background-color: #f8fafc;
-    -fx-background-radius: 18;
-    -fx-border-color: #e2e8f0;
-    -fx-border-radius: 18;
-    -fx-padding: 6;
-}
 
-.nav-chip {
-    -fx-background-color: transparent;
-    -fx-background-insets: 0;
-    -fx-border-color: transparent;
-    -fx-border-width: 0;
-    -fx-border-insets: 0;
-    -fx-text-fill: #475569;
-    -fx-font-size: 13px;
-    -fx-font-weight: 900;
-    -fx-background-radius: 14;
-    -fx-border-radius: 14;
-    -fx-padding: 10 22;
-    -fx-cursor: hand;
-    -fx-focus-color: transparent;
-    -fx-faint-focus-color: transparent;
-}
 
-.nav-chip-active,
-.nav-chip-active:focused {
-    -fx-background-color: linear-gradient(to right, #4f46e5, #2563eb);
-    -fx-background-insets: 0;
-    -fx-text-fill: white;
-    -fx-background-radius: 14;
-    -fx-border-radius: 14;
-    -fx-border-color: transparent;
-    -fx-border-width: 0;
-    -fx-border-insets: 0;
-    -fx-focus-color: transparent;
-    -fx-faint-focus-color: transparent;
-    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.24), 14, 0.18, 0, 5);
-}
-
-.nav-chip:hover,
-.nav-chip-active:hover {
-    -fx-background-color: #e0e7ff;
-    -fx-text-fill: #3730a3;
-}
-
-.nav-chip-active,
-.nav-chip-active:focused {
-    -fx-background-color: linear-gradient(to right, #4f46e5, #2563eb);
-    -fx-background-insets: 0;
-    -fx-text-fill: white;
-    -fx-background-radius: 14;
-    -fx-border-radius: 14;
-    -fx-border-color: transparent;
-    -fx-border-width: 0;
-    -fx-border-insets: 0;
-    -fx-focus-color: transparent;
-    -fx-faint-focus-color: transparent;
-    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.24), 14, 0.18, 0, 5);
-}
-
-.nav-chip-seller {
-    -fx-background-color: #ecfeff;
-    -fx-text-fill: #0f766e;
-}
-
-.nav-chip-seller:hover {
-    -fx-background-color: #ccfbf1;
-    -fx-text-fill: #0f766e;
-}
-
-.top-navbar {
-    -fx-padding: 14 16;
-}
-
-.user-chip {
-    -fx-padding: 8 14;
-    -fx-background-radius: 16;
-}
-
-.icon-button {
-    -fx-min-width: 42;
-    -fx-min-height: 42;
-    -fx-background-radius: 14;
-}
-/* ===== AUTO BID / BIDDING SCREEN POLISH ===== */
+/* ==========================================================================
+   12. Lịch sử đặt giá và màn hình bidding
+   ========================================================================== */
 
 .bid-history-table {
     -fx-background-color: transparent;
@@ -1494,12 +1202,6 @@
     -fx-border-color: transparent;
     -fx-padding: 0;
     -fx-table-cell-border-color: transparent;
-}
-
-.bid-history-table .column-header-background {
-    -fx-background-color: #f8fafc;
-    -fx-background-radius: 18 18 0 0;
-    -fx-padding: 8 0 8 0;
 }
 
 .bid-history-table .column-header,
@@ -1513,13 +1215,6 @@
     -fx-text-fill: #334155;
     -fx-font-size: 13px;
     -fx-font-weight: 900;
-}
-
-.bid-history-table .table-row-cell {
-    -fx-background-color: white;
-    -fx-border-color: transparent transparent #edf2f7 transparent;
-    -fx-padding: 6 0 6 0;
-    -fx-cell-size: 54px;
 }
 
 .bid-history-table .table-row-cell:odd {
@@ -1540,15 +1235,6 @@
 
 .bid-history-table .latest-bid-row {
     -fx-background-color: linear-gradient(to right, #ecfdf5, #ffffff);
-}
-
-.bid-history-table .table-cell {
-    -fx-border-color: transparent;
-    -fx-text-fill: #0f172a;
-    -fx-font-size: 13px;
-    -fx-font-weight: 700;
-    -fx-padding: 12 12 12 12;
-    -fx-alignment: CENTER_LEFT;
 }
 
 .bid-history-table .placeholder .label {
@@ -1578,6 +1264,7 @@
 .bid-history-table .virtual-flow .corner {
     -fx-background-color: transparent;
 }
+
 .bid-history-table,
 .bid-history-table:focused {
     -fx-focus-color: transparent;
@@ -1595,20 +1282,28 @@
 }
 
 .bid-history-table .table-row-cell {
-    -fx-background-insets: 0;
     -fx-background-color: white;
     -fx-border-color: transparent transparent #eef2f7 transparent;
+    -fx-padding: 6 0 6 0;
+    -fx-cell-size: 54px;
+    -fx-background-insets: 0;
     -fx-border-width: 0 0 1 0;
 }
 
 .bid-history-table .table-cell {
     -fx-border-color: transparent;
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-padding: 12 12 12 12;
+    -fx-alignment: CENTER_LEFT;
     -fx-border-width: 0;
 }
 
 .bid-history-table .column-header-background {
     -fx-background-color: #f8fafc;
     -fx-background-radius: 14;
+    -fx-padding: 8 0 8 0;
     -fx-border-color: transparent;
 }
 
@@ -1632,9 +1327,6 @@
 .bid-history-table .table-row-cell:filled:hover {
     -fx-background-color: #f8fbff;
 }
-/* =========================
-   BID HISTORY MODERN
-========================= */
 
 .bid-history-wrapper {
     -fx-background-color: white;
@@ -1724,19 +1416,10 @@
     -fx-padding: 80 0 80 0;
 }
 
-.section-title-small {
-    -fx-font-size: 18px;
-    -fx-font-weight: 700;
-    -fx-text-fill: #0f172a;
-}
 
-.hint-text {
-    -fx-font-size: 13px;
-    -fx-text-fill: #64748b;
-}
-/* =========================
-   WALLET UI
-========================= */
+/* ==========================================================================
+   13. Ví tiền và lịch sử giao dịch
+   ========================================================================== */
 
 .wallet-card {
     -fx-background-color: linear-gradient(to bottom right, #ffffff, #eff6ff);
@@ -1847,7 +1530,6 @@
     -fx-font-size: 14px;
     -fx-font-weight: 700;
 }
-/* WALLET TRANSACTION TYPE BADGES */
 
 .wallet-type-deposit,
 .wallet-type-lock,
@@ -1879,34 +1561,314 @@
     -fx-background-color: #fee2e2;
     -fx-text-fill: #b91c1c;
 }
-/* AUCTION STATUS BADGES */
 
-.status-live {
-    -fx-background-color: #dcfce7;
-    -fx-text-fill: #166534;
+
+/* ==========================================================================
+   14. Dashboard dành cho admin
+   ========================================================================== */
+
+.admin-logo {
+    -fx-background-color: linear-gradient(to bottom right, #7c3aed, #ef4444);
 }
 
-.status-upcoming {
-    -fx-background-color: #e0f2fe;
-    -fx-text-fill: #0369a1;
+.admin-root {
+    -fx-background-color: linear-gradient(to bottom right, #eef4ff, #f8fbff);
+    -fx-font-family: "Segoe UI", "Inter", "Arial";
 }
 
-.status-ended {
-    -fx-background-color: #ffedd5;
-    -fx-text-fill: #c2410c;
+.admin-sidebar {
+    -fx-background-color: linear-gradient(to bottom, #13234d, #1f2f73, #3b2f80);
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.22), 24, 0, 0, 8);
 }
 
-.status-paid {
-    -fx-background-color: #dbeafe;
+.admin-brand-title {
+    -fx-text-fill: white;
+    -fx-font-size: 28px;
+    -fx-font-weight: 800;
+}
+
+.admin-brand-subtitle {
+    -fx-text-fill: rgba(255, 255, 255, 0.72);
+    -fx-font-size: 12px;
+    -fx-font-weight: 700;
+    -fx-letter-spacing: 2px;
+}
+
+.admin-sidebar-separator {
+    -fx-opacity: 0.25;
+}
+
+.admin-nav-button,
+.admin-nav-button-active,
+.admin-logout-button {
+    -fx-pref-width: 214px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 12 16;
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-cursor: hand;
+    -fx-font-size: 14px;
+    -fx-font-weight: 700;
+}
+
+.admin-nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: rgba(255, 255, 255, 0.78);
+}
+
+.admin-nav-button:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-text-fill: white;
+}
+
+.admin-nav-button-active {
+    -fx-background-color: linear-gradient(to right, #4f8cff, #7c3aed);
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(79, 140, 255, 0.35), 14, 0, 0, 5);
+}
+
+.admin-logout-button {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+    -fx-text-fill: white;
+}
+
+.admin-logout-button:hover {
+    -fx-background-color: rgba(239, 68, 68, 0.85);
+}
+
+.admin-main {
+    -fx-background-color: transparent;
+}
+
+.admin-page-title {
+    -fx-text-fill: #15213d;
+    -fx-font-size: 30px;
+    -fx-font-weight: 800;
+}
+
+.admin-page-subtitle {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 14px;
+}
+
+.admin-refresh-button {
+    -fx-background-color: linear-gradient(to right, #2563eb, #7c3aed);
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-padding: 11 20;
+    -fx-background-radius: 16;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.28), 14, 0, 0, 5);
+}
+
+.admin-refresh-button:hover {
+    -fx-opacity: 0.92;
+}
+
+.admin-stat-card {
+    -fx-background-color: white;
+    -fx-background-radius: 22;
+    -fx-border-radius: 22;
+    -fx-padding: 18 18;
+    -fx-spacing: 5;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.09), 22, 0, 0, 8);
+    -fx-border-color: rgba(226, 232, 240, 0.85);
+    -fx-border-width: 1;
+}
+
+.admin-stat-title {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 12px;
+    -fx-font-weight: 800;
+}
+
+.admin-stat-value {
+    -fx-text-fill: #172554;
+    -fx-font-size: 30px;
+    -fx-font-weight: 900;
+}
+
+.admin-stat-note {
+    -fx-text-fill: #94a3b8;
+    -fx-font-size: 11px;
+}
+
+.admin-tabs {
+    -fx-background-color: transparent;
+}
+
+.admin-tabs .tab-header-area {
+    -fx-padding: 0 0 10 0;
+}
+
+.admin-tabs .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+.admin-tabs .tab {
+    -fx-background-color: rgba(255, 255, 255, 0.75);
+    -fx-background-radius: 16 16 0 0;
+    -fx-padding: 10 22;
+}
+
+.admin-tabs .tab:selected {
+    -fx-background-color: white;
+}
+
+.admin-tabs .tab-label {
+    -fx-text-fill: #475569;
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+}
+
+.admin-tabs .tab:selected .tab-label {
+    -fx-text-fill: #2563eb;
+}
+
+.admin-content-card {
+    -fx-background-color: white;
+    -fx-background-radius: 24;
+    -fx-border-radius: 24;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.09), 24, 0, 0, 8);
+    -fx-border-color: rgba(226, 232, 240, 0.9);
+    -fx-border-width: 1;
+}
+
+.admin-section-title {
+    -fx-text-fill: #15213d;
+    -fx-font-size: 18px;
+    -fx-font-weight: 900;
+}
+
+.admin-section-subtitle {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 13px;
+}
+
+.admin-danger-button {
+    -fx-background-color: linear-gradient(to right, #ef4444, #dc2626);
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: 800;
+    -fx-padding: 10 16;
+    -fx-background-radius: 14;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(239, 68, 68, 0.24), 12, 0, 0, 4);
+}
+
+.admin-danger-button:hover {
+    -fx-opacity: 0.92;
+}
+
+.admin-table {
+    -fx-background-color: transparent;
+    -fx-border-color: rgba(226, 232, 240, 0.95);
+    -fx-border-width: 1;
+    -fx-border-radius: 18;
+    -fx-background-radius: 18;
+}
+
+.admin-table .column-header-background {
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 18 18 0 0;
+}
+
+.admin-table .column-header,
+.admin-table .filler {
+    -fx-background-color: transparent;
+    -fx-size: 42px;
+}
+
+.admin-table .column-header .label {
+    -fx-text-fill: #475569;
+    -fx-font-size: 12px;
+    -fx-font-weight: 900;
+}
+
+.admin-table .table-row-cell {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #eef2f7 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-cell-size: 42px;
+}
+
+.admin-table .table-row-cell:selected {
+    -fx-background-color: #eaf2ff;
+}
+
+.admin-table .table-cell {
+    -fx-text-fill: #334155;
+    -fx-font-size: 13px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 10;
+}
+
+.admin-empty-text {
+    -fx-text-fill: #94a3b8;
+    -fx-font-size: 14px;
+    -fx-font-weight: 700;
+}
+
+
+/* ==========================================================================
+   15. Các style phụ dùng ở nhiều chỗ
+   ========================================================================== */
+
+.info-banner-text,
+.info-chip {
+    -fx-text-fill: #334155;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+}
+
+.scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical .thumb {
+    -fx-background-color: #cbd5e1;
+    -fx-background-radius: 999;
+}
+
+.empty-state-pane {
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 18;
+    -fx-border-color: #e7edf5;
+    -fx-border-radius: 24;
+    -fx-padding: 44;
+}
+
+.empty-title {
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 18;
+    -fx-font-weight: 900;
+}
+
+.empty-subtitle {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 13;
+}
+
+.info-banner {
+    -fx-background-color: #eff6ff;
+    -fx-background-radius: 18;
+    -fx-padding: 16;
+    -fx-border-color: #dbeafe;
+    -fx-border-radius: 24;
+}
+
+.info-banner-title {
     -fx-text-fill: #1d4ed8;
+    -fx-font-size: 16px;
+    -fx-font-weight: 900;
 }
 
-.status-completed {
-    -fx-background-color: #ede9fe;
-    -fx-text-fill: #6d28d9;
-}
-
-.status-canceled {
-    -fx-background-color: #fee2e2;
-    -fx-text-fill: #b91c1c;
+.info-chip {
+    -fx-background-color: #ffffff;
+    -fx-padding: 8 12;
+    -fx-background-radius: 999;
+    -fx-text-fill: #475569;
+    -fx-font-size: 12;
+    -fx-font-weight: 700;
 }

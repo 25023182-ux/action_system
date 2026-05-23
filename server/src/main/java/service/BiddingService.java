@@ -1,12 +1,11 @@
 package service;
 
 import concurrency.BidExecutor;
+import config.DatabaseConfig;
 import exception.AuctionNotFoundException;
 import exception.InvalidBidException;
 import model.auction.Auction;
 import model.bid.BidTransaction;
-import model.user.Bidder;
-import model.user.User;
 import realtime.AuctionNotifier;
 import repository.AuctionRepository;
 import repository.BidRepository;
@@ -16,6 +15,7 @@ import shared.dto.BidDTO;
 import strategy.BidStrategy;
 import strategy.NormalBidStrategy;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.logging.Logger;
@@ -23,7 +23,8 @@ import java.util.stream.Collectors;
 
 public class BiddingService {
 
-    private static final Logger logger = Logger.getLogger(BiddingService.class.getName());
+    private static final Logger logger =
+            Logger.getLogger(BiddingService.class.getName());
 
     private final AuctionRepository auctionRepo;
     private final BidRepository bidRepo;
@@ -41,11 +42,13 @@ public class BiddingService {
                           UserRepository userRepo,
                           ItemRepository itemRepo,
                           AuctionService auctionService) {
+
         this.auctionRepo = auctionRepo;
         this.bidRepo = bidRepo;
         this.userRepo = userRepo;
         this.itemRepo = itemRepo;
         this.auctionService = auctionService;
+
         this.walletService = new WalletService();
         this.bidExecutor = new BidExecutor();
         this.antiSnipingService = new AntiSnipingService();
@@ -57,6 +60,7 @@ public class BiddingService {
                           ItemRepository itemRepo,
                           AuctionService auctionService,
                           AutoBidService autoBidService) {
+
         this(auctionRepo, bidRepo, userRepo, itemRepo, auctionService);
         this.autoBidService = autoBidService;
     }
@@ -65,120 +69,160 @@ public class BiddingService {
         this.autoBidService = autoBidService;
     }
 
-    public BidDTO placeBid(String auctionId, String bidderId, double amount) throws SQLException {
+    // Bid thường, sau khi thành công thì có thể trigger auto-bid
+    public BidDTO placeBid(String auctionId,
+                           String bidderId,
+                           double amount) throws SQLException {
+
+        return placeBidInternal(
+                auctionId,
+                bidderId,
+                amount,
+                true
+        );
+    }
+
+    // Bid do hệ thống auto-bid tạo ra, không trigger auto-bid tiếp để tránh vòng lặp
+    public BidDTO placeBidFromAutoBid(String auctionId,
+                                      String bidderId,
+                                      double amount) throws SQLException {
+
+        return placeBidInternal(
+                auctionId,
+                bidderId,
+                amount,
+                false
+        );
+    }
+
+    // Xử lý đặt giá trong 1 transaction
+    private BidDTO placeBidInternal(String auctionId,
+                                    String bidderId,
+                                    double amount,
+                                    boolean shouldTriggerAutoBid)
+            throws SQLException {
+
         validateBidInput(auctionId, bidderId, amount);
 
+        // Cập nhật trạng thái trước khi bắt đầu transaction chính
         auctionService.updateAuctionStatus(auctionId);
 
-        Auction latestAuction = auctionRepo.findById(auctionId)
-                .orElseThrow(() -> new AuctionNotFoundException("Không tìm thấy phiên đấu giá: " + auctionId));
+        BidTransaction transaction;
 
-        if (latestAuction.getSellerId() != null && latestAuction.getSellerId().equals(bidderId)) {
-            throw new InvalidBidException("Người bán không được đặt giá cho sản phẩm của chính mình.");
+        try (Connection connection =
+                     DatabaseConfig.getInstance().getConnection()) {
+
+            connection.setAutoCommit(false);
+
+            try {
+                // Lock auction row để tránh nhiều request cùng sửa 1 phiên
+                Auction latestAuction = auctionRepo
+                        .lockByIdForUpdate(connection, auctionId)
+                        .orElseThrow(() ->
+                                new AuctionNotFoundException(
+                                        "Không tìm thấy phiên đấu giá: " + auctionId
+                                )
+                        );
+
+                // Người bán không được bid sản phẩm của chính mình
+                if (latestAuction.getSellerId() != null
+                        && latestAuction.getSellerId().equals(bidderId)) {
+
+                    throw new InvalidBidException(
+                            "Người bán không được đặt giá cho sản phẩm của chính mình."
+                    );
+                }
+
+                String oldWinnerId = latestAuction.getCurrentWinnerId();
+                double oldPrice = latestAuction.getCurrentPrice();
+
+                // Strategy chỉ validate nghiệp vụ bid và tạo transaction object
+                BidStrategy strategy = new NormalBidStrategy();
+
+                transaction = bidExecutor.execute(
+                        strategy,
+                        latestAuction,
+                        bidderId,
+                        amount
+                );
+
+                // Xử lý ví trước khi update auction trong DB
+                updateWalletAfterSuccessfulBid(
+                        connection,
+                        oldWinnerId,
+                        oldPrice,
+                        bidderId,
+                        amount,
+                        auctionId
+                );
+
+                // Update auction trong cùng transaction
+                boolean updated = auctionRepo.updateBidStateIfHigher(
+                        connection,
+                        auctionId,
+                        transaction.getAmount(),
+                        transaction.getBidderId()
+                );
+
+                if (!updated) {
+                    throw new InvalidBidException(
+                            String.format(
+                                    "Giá đặt %.2f phải cao hơn giá hiện tại %.2f.",
+                                    amount,
+                                    oldPrice
+                            )
+                    );
+                }
+
+                // Lưu lịch sử bid trong cùng transaction
+                bidRepo.save(connection, transaction);
+
+                connection.commit();
+
+            } catch (Exception e) {
+                connection.rollback();
+
+                if (e instanceof SQLException sqlException) {
+                    throw sqlException;
+                }
+
+                if (e instanceof RuntimeException runtimeException) {
+                    throw runtimeException;
+                }
+
+                throw new SQLException(e);
+            }
         }
 
-        String oldWinnerId = latestAuction.getCurrentWinnerId();
-        double oldPrice = latestAuction.getCurrentPrice();
-
-        validateWalletBalance(bidderId, amount, oldWinnerId, oldPrice);
-
-        BidStrategy strategy = new NormalBidStrategy();
-        BidTransaction transaction = bidExecutor.execute(strategy, latestAuction, bidderId, amount);
-
-        boolean updated = auctionRepo.updateBidStateIfHigher(
-                auctionId,
-                transaction.getAmount(),
-                transaction.getBidderId()
-        );
-
-        if (!updated) {
-            Auction freshAuction = auctionRepo.findById(auctionId)
-                    .orElseThrow(() -> new AuctionNotFoundException("Không tìm thấy phiên đấu giá: " + auctionId));
-
-            throw new InvalidBidException(
-                    String.format(
-                            "Giá đặt %.2f phải cao hơn giá hiện tại %.2f.",
-                            amount,
-                            freshAuction.getCurrentPrice()
-                    )
-            );
-        }
-
-        updateWalletAfterSuccessfulBid(oldWinnerId, oldPrice, bidderId, amount, auctionId);
-
-        bidRepo.save(transaction);
-
+        // Sau khi commit mới xử lý các side-effect bên ngoài transaction
         Auction freshAuction = auctionRepo.findById(auctionId)
-                .orElseThrow(() -> new AuctionNotFoundException("Không tìm thấy phiên sau khi đặt giá: " + auctionId));
+                .orElseThrow(() ->
+                        new AuctionNotFoundException(
+                                "Không tìm thấy phiên sau khi đặt giá: " + auctionId
+                        )
+                );
 
         antiSnipingService.checkAndExtend(freshAuction, 30, 60);
 
         BidDTO bidDTO = toDTOWithDetails(transaction);
 
-        AuctionNotifier.getInstance().notifyObservers(auctionId, bidDTO);
+        AuctionNotifier.getInstance()
+                .notifyObservers(auctionId, bidDTO);
 
-        triggerAutoBidSafely(auctionId);
-
-        return bidDTO;
-    }
-    public BidDTO placeBidFromAutoBid(String auctionId, String bidderId, double amount) throws SQLException {
-        validateBidInput(auctionId, bidderId, amount);
-
-        auctionService.updateAuctionStatus(auctionId);
-
-        Auction latestAuction = auctionRepo.findById(auctionId)
-                .orElseThrow(() -> new AuctionNotFoundException("Không tìm thấy phiên đấu giá: " + auctionId));
-
-        if (latestAuction.getSellerId() != null && latestAuction.getSellerId().equals(bidderId)) {
-            throw new InvalidBidException("Người bán không được đặt giá cho sản phẩm của chính mình.");
+        if (shouldTriggerAutoBid) {
+            triggerAutoBidSafely(auctionId);
         }
-
-        String oldWinnerId = latestAuction.getCurrentWinnerId();
-        double oldPrice = latestAuction.getCurrentPrice();
-
-        validateWalletBalance(bidderId, amount, oldWinnerId, oldPrice);
-
-        BidStrategy strategy = new NormalBidStrategy();
-        BidTransaction transaction = bidExecutor.execute(strategy, latestAuction, bidderId, amount);
-
-        boolean updated = auctionRepo.updateBidStateIfHigher(
-                auctionId,
-                transaction.getAmount(),
-                transaction.getBidderId()
-        );
-
-        if (!updated) {
-            Auction freshAuction = auctionRepo.findById(auctionId)
-                    .orElseThrow(() -> new AuctionNotFoundException("Không tìm thấy phiên đấu giá: " + auctionId));
-
-            throw new InvalidBidException(
-                    String.format(
-                            "Giá đặt %.2f phải cao hơn giá hiện tại %.2f.",
-                            amount,
-                            freshAuction.getCurrentPrice()
-                    )
-            );
-        }
-
-        updateWalletAfterSuccessfulBid(oldWinnerId, oldPrice, bidderId, amount, auctionId);
-
-        bidRepo.save(transaction);
-
-        Auction freshAuction = auctionRepo.findById(auctionId)
-                .orElseThrow(() -> new AuctionNotFoundException("Không tìm thấy phiên sau khi auto-bid: " + auctionId));
-
-        antiSnipingService.checkAndExtend(freshAuction, 30, 60);
-
-        BidDTO bidDTO = toDTOWithDetails(transaction);
-
-        AuctionNotifier.getInstance().notifyObservers(auctionId, bidDTO);
 
         return bidDTO;
     }
 
-    public List<BidDTO> getBidHistory(String auctionId) throws SQLException {
+    public List<BidDTO> getBidHistory(String auctionId)
+            throws SQLException {
+
         if (auctionId == null || auctionId.isBlank()) {
-            throw new IllegalArgumentException("auctionId không được để trống.");
+            throw new IllegalArgumentException(
+                    "auctionId không được để trống."
+            );
         }
 
         return bidRepo.findByAuctionId(auctionId)
@@ -187,9 +231,13 @@ public class BiddingService {
                 .collect(Collectors.toList());
     }
 
-    public List<BidDTO> getBidsByBidderId(String bidderId) throws SQLException {
+    public List<BidDTO> getBidsByBidderId(String bidderId)
+            throws SQLException {
+
         if (bidderId == null || bidderId.isBlank()) {
-            throw new IllegalArgumentException("bidderId không được để trống.");
+            throw new IllegalArgumentException(
+                    "bidderId không được để trống."
+            );
         }
 
         return bidRepo.findByBidderId(bidderId)
@@ -198,53 +246,22 @@ public class BiddingService {
                 .collect(Collectors.toList());
     }
 
-    private void validateWalletBalance(String bidderId,
-                                       double amount,
-                                       String oldWinnerId,
-                                       double oldPrice) throws SQLException {
-        User bidder = userRepo.findById(bidderId)
-                .orElseThrow(() -> new InvalidBidException("Không tìm thấy bidder."));
-
-        if (!(bidder instanceof Bidder realBidder)) {
-            return;
-        }
-
-        double available = realBidder.getAvailableBalance();
-
-        double requiredAmount;
-
-        if (oldWinnerId != null && oldWinnerId.equals(bidderId)) {
-            requiredAmount = amount - oldPrice;
-        } else {
-            requiredAmount = amount;
-        }
-
-        if (requiredAmount <= 0) {
-            return;
-        }
-
-        if (available < requiredAmount) {
-            throw new InvalidBidException(
-                    String.format(
-                            "Số dư khả dụng không đủ. Cần thêm: %.2f, khả dụng hiện tại: %.2f",
-                            requiredAmount,
-                            available
-                    )
-            );
-        }
-    }
-    private void updateWalletAfterSuccessfulBid(String oldWinnerId,
+    // Cập nhật ví trong cùng transaction với bid
+    private void updateWalletAfterSuccessfulBid(Connection connection,
+                                                String oldWinnerId,
                                                 double oldPrice,
                                                 String newWinnerId,
                                                 double newAmount,
-                                                String auctionId) throws SQLException {
+                                                String auctionId)
+            throws SQLException {
 
-        // Người cũ bị vượt giá
+        // Người cũ bị vượt giá thì mở khóa tiền cũ
         if (oldWinnerId != null
                 && !oldWinnerId.isBlank()
                 && !oldWinnerId.equals(newWinnerId)) {
 
             walletService.unlockAmount(
+                    connection,
                     oldWinnerId,
                     oldPrice,
                     auctionId,
@@ -252,11 +269,12 @@ public class BiddingService {
             );
         }
 
-        // Người dùng tự nâng giá
-        else if (oldWinnerId != null
+        // Người đang dẫn đầu tự nâng giá thì mở khóa giá cũ trước
+        if (oldWinnerId != null
                 && oldWinnerId.equals(newWinnerId)) {
 
             walletService.unlockAmount(
+                    connection,
                     newWinnerId,
                     oldPrice,
                     auctionId,
@@ -264,7 +282,9 @@ public class BiddingService {
             );
         }
 
+        // Khóa số tiền mới
         walletService.lockAmount(
+                connection,
                 newWinnerId,
                 newAmount,
                 auctionId,
@@ -272,17 +292,26 @@ public class BiddingService {
         );
     }
 
-    private void validateBidInput(String auctionId, String bidderId, double amount) {
+    private void validateBidInput(String auctionId,
+                                  String bidderId,
+                                  double amount) {
+
         if (auctionId == null || auctionId.isBlank()) {
-            throw new IllegalArgumentException("auctionId không được để trống.");
+            throw new IllegalArgumentException(
+                    "auctionId không được để trống."
+            );
         }
 
         if (bidderId == null || bidderId.isBlank()) {
-            throw new IllegalArgumentException("bidderId không được để trống.");
+            throw new IllegalArgumentException(
+                    "bidderId không được để trống."
+            );
         }
 
         if (amount <= 0) {
-            throw new IllegalArgumentException("Số tiền đặt giá phải lớn hơn 0.");
+            throw new IllegalArgumentException(
+                    "Số tiền đặt giá phải lớn hơn 0."
+            );
         }
     }
 
@@ -294,13 +323,19 @@ public class BiddingService {
         try {
             autoBidService.triggerAutoBids(auctionId);
         } catch (Exception e) {
-            logger.warning("[BiddingService] Bỏ qua auto-bid do lỗi: " + e.getMessage());
+            logger.warning(
+                    "[BiddingService] Bỏ qua auto-bid do lỗi: "
+                            + e.getMessage()
+            );
         }
     }
 
     private BidDTO toDTOWithDetails(BidTransaction transaction) {
-        String bidderUsername = resolveBidderUsername(transaction.getBidderId());
-        String itemName = resolveItemName(transaction.getAuctionId());
+        String bidderUsername =
+                resolveBidderUsername(transaction.getBidderId());
+
+        String itemName =
+                resolveItemName(transaction.getAuctionId());
 
         return new BidDTO(
                 transaction.getId(),
@@ -317,7 +352,10 @@ public class BiddingService {
     }
 
     private String resolveBidderUsername(String bidderId) {
-        if (bidderId == null || bidderId.isBlank() || userRepo == null) {
+        if (bidderId == null
+                || bidderId.isBlank()
+                || userRepo == null) {
+
             return bidderId;
         }
 
@@ -328,14 +366,21 @@ public class BiddingService {
                 return user.get().getUsername();
             }
         } catch (Exception e) {
-            logger.warning("[BiddingService] Không lấy được username của bidder: " + e.getMessage());
+            logger.warning(
+                    "[BiddingService] Không lấy được username của bidder: "
+                            + e.getMessage()
+            );
         }
 
         return bidderId;
     }
 
     private String resolveItemName(String auctionId) {
-        if (auctionId == null || auctionId.isBlank() || auctionRepo == null || itemRepo == null) {
+        if (auctionId == null
+                || auctionId.isBlank()
+                || auctionRepo == null
+                || itemRepo == null) {
+
             return null;
         }
 
@@ -346,13 +391,18 @@ public class BiddingService {
                 return null;
             }
 
-            var item = itemRepo.findById(auction.get().getItemId());
+            var item = itemRepo.findById(
+                    auction.get().getItemId()
+            );
 
             if (item.isPresent()) {
                 return item.get().getName();
             }
         } catch (Exception e) {
-            logger.warning("[BiddingService] Không lấy được tên sản phẩm: " + e.getMessage());
+            logger.warning(
+                    "[BiddingService] Không lấy được tên sản phẩm: "
+                            + e.getMessage()
+            );
         }
 
         return null;

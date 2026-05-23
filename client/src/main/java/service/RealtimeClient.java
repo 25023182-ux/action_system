@@ -31,10 +31,10 @@ public class RealtimeClient implements WebSocket.Listener {
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final Map<String, Consumer<BidUpdate>> bidUpdateListeners = new ConcurrentHashMap<>();
+    private final Map<String, Consumer<String>> auctionEventListeners = new ConcurrentHashMap<>();
     private final StringBuilder messageBuffer = new StringBuilder();
 
     private WebSocket webSocket;
-    private Consumer<String> globalAuctionUpdateCallback;
 
     private RealtimeClient() {
     }
@@ -91,7 +91,7 @@ public class RealtimeClient implements WebSocket.Listener {
         } finally {
             webSocket = null;
             bidUpdateListeners.clear();
-            globalAuctionUpdateCallback = null;
+            auctionEventListeners.clear();
             messageBuffer.setLength(0);
         }
     }
@@ -100,8 +100,25 @@ public class RealtimeClient implements WebSocket.Listener {
         return webSocket != null && !webSocket.isOutputClosed() && !webSocket.isInputClosed();
     }
 
+    public void addAuctionEventListener(String key, Consumer<String> callback) {
+        if (key == null || key.isBlank() || callback == null) {
+            return;
+        }
+
+        auctionEventListeners.put(key, callback);
+    }
+
+    public void removeAuctionEventListener(String key) {
+        if (key == null || key.isBlank()) {
+            return;
+        }
+
+        auctionEventListeners.remove(key);
+    }
+
+
     public void onAuctionUpdate(Consumer<String> callback) {
-        this.globalAuctionUpdateCallback = callback;
+        addAuctionEventListener("global", callback);
     }
 
     public void onBidUpdate(String auctionId, Consumer<BidUpdate> callback) {
@@ -184,8 +201,12 @@ public class RealtimeClient implements WebSocket.Listener {
                 }
             }
 
-            if (globalAuctionUpdateCallback != null) {
-                globalAuctionUpdateCallback.accept(message);
+            if ("AUCTION_LIST_CHANGED".equalsIgnoreCase(type)) {
+                for (Consumer<String> listener : auctionEventListeners.values()) {
+                    if (listener != null) {
+                        listener.accept(message);
+                    }
+                }
             }
         } catch (Exception e) {
             System.err.println("Invalid WebSocket message: " + message);

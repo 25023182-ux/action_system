@@ -49,6 +49,8 @@ public class UserController implements HttpHandler {
             } else {
                 sendJson(exchange, 404, Map.of("error", "Not Found"));
             }
+        } catch (SecurityException e) {
+            sendJson(exchange, 403, Map.of("error", readableError(e)));
         } catch (Exception e) {
             sendJson(exchange, 400, Map.of("error", readableError(e)));
         }
@@ -113,6 +115,7 @@ public class UserController implements HttpHandler {
     }
 
     private void handleGetUsers(HttpExchange exchange) throws Exception {
+        validateAdmin(exchange);
         sendJson(exchange, 200, userService.getAllUsers());
     }
 
@@ -123,6 +126,8 @@ public class UserController implements HttpHandler {
             sendJson(exchange, 400, Map.of("error", "Missing user id."));
             return;
         }
+        validateAdmin(exchange);
+
 
         userService.deactivateUser(userId);
         sendJson(exchange, 200, Map.of("message", "User deactivated successfully."));
@@ -184,6 +189,31 @@ public class UserController implements HttpHandler {
         try (InputStream inputStream = exchange.getRequestBody()) {
             return new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
         }
+    }
+
+    private String getQueryParam(String query, String key) {
+        if (query == null || query.isBlank()) {
+            return null;
+        }
+
+        for (String part : query.split("&")) {
+            String[] kv = part.split("=", 2);
+
+            if (kv.length == 2 && kv[0].equals(key)) {
+                return kv[1];
+            }
+        }
+
+        return null;
+    }
+
+    private void validateAdmin(HttpExchange exchange) throws Exception {
+        String adminId = getQueryParam(
+                exchange.getRequestURI().getQuery(),
+                "adminId"
+        );
+
+        userService.validateAdmin(adminId);
     }
 
     private void sendJson(HttpExchange exchange, int status, Object body) throws IOException {
