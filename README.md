@@ -64,20 +64,20 @@ Hoặc trên PowerShell:
 ├── client/
 │   ├── src/main/java/           # Mã nguồn phía client
 │   ├── src/main/resources/      # FXML, CSS, tài nguyên giao diện
-│   ├── pom.xml                  # Cấu hình Maven cho client
-│   └── target/
-│       └── client.jar           # File JAR chạy client sau khi build
+│   └── pom.xml                  # Cấu hình Maven cho client
 │
 ├── server/
 │   ├── src/main/java/           # Mã nguồn phía server
 │   ├── src/main/resources/      # Tài nguyên phía server
-│   ├── pom.xml                  # Cấu hình Maven cho server
-│   └── target/
-│       └── server.jar           # File JAR chạy server sau khi build
+│   └── pom.xml                  # Cấu hình Maven cho server
 │
 ├── shared/                      # Các class dùng chung giữa client và server
 ├── database/                    # File/script liên quan đến cơ sở dữ liệu
 ├── tests/                       # Unit test cho logic quan trọng
+├── jar/                         # File JAR dùng để nộp và chạy trực tiếp
+│   ├── server.jar               # File JAR chạy server
+│   └── client.jar               # File JAR chạy client
+│
 ├── pom.xml                      # Cấu hình Maven ở thư mục gốc
 ├── README.md
 └── mvnw.cmd                     # Maven Wrapper cho Windows
@@ -85,17 +85,31 @@ Hoặc trên PowerShell:
 
 ## 5. Vị trí file JAR
 
-Sau khi build, hai file JAR chính nằm tại:
+Hai file JAR dùng để nộp bài nằm tại:
 
 ```text
-server/target/server.jar
-client/target/client.jar
+jar/server.jar
+jar/client.jar
 ```
 
 Trong đó:
 
 - `server.jar`: chạy server của hệ thống
 - `client.jar`: chạy giao diện client JavaFX
+
+Hai file này đã được đóng gói theo dạng executable fat JAR / uber JAR, có thể chạy trực tiếp bằng lệnh:
+
+```powershell
+java -jar jar\server.jar
+java -jar jar\client.jar
+```
+
+Ngoài ra, nếu build lại project, Maven sẽ sinh file JAR tại:
+
+```text
+server/target/server.jar
+client/target/client.jar
+```
 
 ## 6. Cách build project
 
@@ -124,6 +138,13 @@ server\target\server.jar
 client\target\client.jar
 ```
 
+Nếu cần cập nhật lại file JAR dùng để nộp trong thư mục `jar/`, copy từ `target` sang `jar` bằng lệnh:
+
+```powershell
+Copy-Item server\target\server.jar jar\server.jar -Force
+Copy-Item client\target\client.jar jar\client.jar -Force
+```
+
 ## 7. Cách chạy chương trình
 
 Cần chạy server trước, sau đó mới chạy client.
@@ -133,7 +154,7 @@ Cần chạy server trước, sau đó mới chạy client.
 Mở terminal thứ nhất tại thư mục gốc project:
 
 ```powershell
-java -jar server\target\server.jar
+java -jar jar\server.jar
 ```
 
 Giữ terminal server đang chạy.
@@ -143,7 +164,7 @@ Giữ terminal server đang chạy.
 Mở terminal thứ hai tại thư mục gốc project:
 
 ```powershell
-java -jar client\target\client.jar
+java -jar jar\client.jar
 ```
 
 Sau khi chạy, giao diện JavaFX của hệ thống sẽ được mở.
@@ -153,15 +174,15 @@ Sau khi chạy, giao diện JavaFX của hệ thống sẽ được mở.
 Để kiểm thử realtime update hoặc concurrent bidding, mở thêm các terminal khác và chạy lại lệnh client:
 
 ```powershell
-java -jar client\target\client.jar
+java -jar jar\client.jar
 ```
 
 Ví dụ khi demo:
 
 ```text
-Terminal 1: java -jar server\target\server.jar
-Terminal 2: java -jar client\target\client.jar
-Terminal 3: java -jar client\target\client.jar
+Terminal 1: java -jar jar\server.jar
+Terminal 2: java -jar jar\client.jar
+Terminal 3: java -jar jar\client.jar
 ```
 
 ## 8. Danh sách chức năng đã hoàn thành
@@ -171,9 +192,9 @@ Terminal 3: java -jar client\target\client.jar
 - Đăng ký tài khoản
 - Đăng nhập tài khoản
 - Phân quyền theo vai trò:
-    - Bidder
-    - Seller
-    - Admin
+  - Bidder
+  - Seller
+  - Admin
 - Kiểm tra dữ liệu đăng nhập, đăng ký
 - Hiển thị thông báo lỗi khi thông tin không hợp lệ
 
