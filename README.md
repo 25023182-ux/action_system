@@ -78,6 +78,8 @@ Hoặc trên PowerShell:
 │   ├── server.jar               # File JAR chạy server
 │   └── client.jar               # File JAR chạy client
 │
+├── client-config.properties     # Cấu hình phía client
+├── client-image-map.properties  # Cấu hình ánh xạ ảnh sản phẩm phía client
 ├── pom.xml                      # Cấu hình Maven ở thư mục gốc
 ├── README.md
 └── mvnw.cmd                     # Maven Wrapper cho Windows
